@@ -1,6 +1,6 @@
-.venv/
-outputs/
-mlruns/
+.venv
+outputs
+mlruns
 __pycache__/
 *.pyc
 .DS_Store
