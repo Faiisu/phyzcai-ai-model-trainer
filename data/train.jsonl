@@ -1,0 +1,6 @@
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Please order 3 units of RTX 4000 Ada.", "output": "{\"product\": \"RTX 4000 Ada\", \"quantity\": 3}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "We need 10 boxes of Cat6 cable.", "output": "{\"product\": \"Cat6 cable\", \"quantity\": 10}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Send 2 NVMe SSD 2TB drives today.", "output": "{\"product\": \"NVMe SSD 2TB\", \"quantity\": 2}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Customer requested 5 power supply units.", "output": "{\"product\": \"power supply units\", \"quantity\": 5}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Add 1 workstation chassis to the quote.", "output": "{\"product\": \"workstation chassis\", \"quantity\": 1}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Order 4 DDR5 32GB ECC sticks.", "output": "{\"product\": \"DDR5 32GB ECC\", \"quantity\": 4}"}

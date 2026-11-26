@@ -1,0 +1,3 @@
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Please ship 6 units of Cooling Fan 120mm.", "output": "{\"product\": \"Cooling Fan 120mm\", \"quantity\": 6}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "We want 2 Xeon Silver CPUs.", "output": "{\"product\": \"Xeon Silver CPUs\", \"quantity\": 2}"}
+{"instruction": "Extract the product name and quantity as JSON.", "input": "Buy 12 HDMI 2.1 cables.", "output": "{\"product\": \"HDMI 2.1 cables\", \"quantity\": 12}"}

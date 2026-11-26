@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "mlflow-auto-finetune": {
+      "command": "/home/air-520/workspaces/auto-finetune/scripts/start_mlflow_mcp.sh",
+      "args": []
+    }
+  }
+}
