@@ -35,8 +35,27 @@ bash vision/setup_env.sh                 # (re)build .venv-vision; idempotent
 source .venv-vision/bin/activate         # optional; or call .venv-vision/bin/python directly
 ```
 
-Stack: torch 2.1.2+cu121, torchvision 0.16.2, mmcv 2.1.0 (openmmlab cu121/torch2.1 wheel),
-mmengine 0.10.7, mmdet 3.3.0, mmdeploy 1.3.1, onnxruntime-gpu 1.18.1, mlflow 2.22.5, numpy<2.
+Stack: torch 2.1.2+cu121 (bundles cuDNN 8.9.2 + cuBLAS 12.1 in torch/lib), torchvision 0.16.2,
+ultralytics 8.4.218 (YOLO11; same version the existing collar models were trained with),
+mmcv 2.1.0 (openmmlab cu121/torch2.1 wheel), mmengine 0.10.7, mmdet 3.3.0, mmdeploy 1.3.1,
+onnxruntime-gpu 1.18.0 **CUDA-12 build**, mlflow 2.22.5, numpy 1.26.4.
+
+ONNX Runtime on GPU:
+- `onnxruntime-gpu==1.18.0` comes from the CUDA-12 feed
+  (`https://aiinfra.pkgs.visualstudio.com/PublicPackages/_packaging/onnxruntime-cuda-12/pypi/simple/`).
+  Do not take it from PyPI (1.18.x there is the CUDA 11.8 build and needs libcublasLt.so.11), and
+  do not upgrade to 1.18.1 or newer (CUDA-12 builds from 1.18.1 on need cuDNN 9; torch 2.1.2 uses cuDNN 8.9).
+- `collar.infer.preload_cuda_libs()` loads the CUDA libs from the venv only (never /usr/local/cuda),
+  with ctypes RTLD_GLOBAL, before the session is created: `import torch` loads torch/lib's
+  libcudnn*.so.8 and libcublas(Lt).so.12; libcudart.so.12, libcurand.so.10 and libcufft.so.11 come
+  from the pip wheels nvidia-{cuda-runtime,curand,cufft}-cu12 (site-packages/nvidia/*/lib).
+- `collar.infer._session(path, device)` raises if CUDA was requested but the session would run
+  CPU-only (no silent fallback). Use `eval.py --gpu -1` to run on CPU on purpose.
+
+Ultralytics: set `YOLO_CONFIG_DIR=$VISION_ROOT/cache/ultralytics` (settings.json, and Arial.ttf
+if plotting during training needs it) so nothing gets written to ~/.config. Local weights are in
+`vision/cache/weights/` (`yolo11s.pt`, `collar_trained_1280_best.pt`, copied from
+~/workspaces/vision_model_training).
 
 `import collar.paths` (done by `collar.data` too) loads `vision/.env` with
 `os.environ.setdefault`, so variables already set in the shell win. `${VISION_ROOT}` in

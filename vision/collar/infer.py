@@ -30,16 +30,56 @@ RTM_MEAN = np.array([103.53, 116.28, 123.675], np.float32)
 RTM_STD = np.array([57.375, 57.12, 58.395], np.float32)
 
 
+_CUDA_PRELOADED = False
+
+
+def preload_cuda_libs() -> None:
+    """Load the CUDA 12 / cuDNN 8.9 libs that onnxruntime-gpu 1.18.0 (CUDA-12 build) needs,
+    from the venv only (never /usr/local/cuda), with RTLD_GLOBAL so ORT's CUDA EP resolves them
+    by soname when it dlopens libonnxruntime_providers_cuda.so.
+
+    - libcudnn.so.8 (8.9.2), libcublas.so.12, libcublasLt.so.12: bundled in torch/lib, loaded
+      by ``import torch`` (libtorch_cuda.so NEEDs them); also preloaded explicitly below.
+    - libcudart.so.12, libcurand.so.10, libcufft.so.11: pip wheels nvidia-cuda-runtime-cu12 /
+      nvidia-curand-cu12 / nvidia-cufft-cu12 (site-packages/nvidia/*/lib), pinned in the lock.
+    """
+    global _CUDA_PRELOADED
+    if _CUDA_PRELOADED:
+        return
+    import ctypes
+    import importlib.util
+    import torch  # noqa: F401  (loads torch/lib cuDNN 8 + cuBLAS 12)
+    torch_lib = Path(torch.__file__).parent / "lib"
+    nv = Path(importlib.util.find_spec("nvidia").submodule_search_locations[0])
+    libs = [nv / "cuda_runtime/lib/libcudart.so.12", nv / "curand/lib/libcurand.so.10",
+            nv / "cufft/lib/libcufft.so.11", torch_lib / "libcublasLt.so.12", torch_lib / "libcublas.so.12",
+            *sorted(torch_lib.glob("libcudnn*.so.8"))]
+    for lib in libs:
+        if not lib.exists():
+            raise RuntimeError(f"CUDA lib for onnxruntime missing: {lib} (rebuild with vision/setup_env.sh)")
+        ctypes.CDLL(str(lib), mode=ctypes.RTLD_GLOBAL)
+    _CUDA_PRELOADED = True
+
+
 def _session(onnx_path: Path, device: int = 0):
+    """ONNX Runtime session on CUDA GPU ``device``; ``device < 0`` = CPU only (eval.py --gpu -1).
+
+    Raises if CUDA was requested but the session would run CPU-only (no silent fallback).
+    """
     import onnxruntime as ort
-    ort.set_default_logger_severity(3)   # CUDA EP load failures are reported via get_providers()
-    providers = []
-    if "CUDAExecutionProvider" in ort.get_available_providers():
-        providers.append(("CUDAExecutionProvider", {"device_id": device}))
-    providers.append("CPUExecutionProvider")
     so = ort.SessionOptions()
     so.log_severity_level = 3
+    if device < 0:
+        return ort.InferenceSession(str(onnx_path), sess_options=so, providers=["CPUExecutionProvider"])
+    preload_cuda_libs()
+    if "CUDAExecutionProvider" not in ort.get_available_providers():
+        raise RuntimeError(f"CUDA requested (device {device}) but onnxruntime {ort.__version__} has no "
+                           f"CUDAExecutionProvider ({ort.get_available_providers()}); use --gpu -1 for CPU")
+    providers = [("CUDAExecutionProvider", {"device_id": device}), "CPUExecutionProvider"]
     sess = ort.InferenceSession(str(onnx_path), sess_options=so, providers=providers)
+    if sess.get_providers()[0] != "CUDAExecutionProvider":
+        raise RuntimeError(f"CUDA requested (device {device}) but session fell back to {sess.get_providers()} "
+                           "(CUDA EP failed to load: check cuDNN/cuBLAS libs); use --gpu -1 for CPU")
     return sess
 
 
