@@ -156,7 +156,8 @@ def build_config(rt: dict):
     cfg.custom_hooks = [
         dict(type="EMAHook", ema_type="ExpMomentumEMA", momentum=0.0002, update_buffers=True, priority=49),
         dict(type="PipelineSwitchHook", switch_epoch=max(E - st2, 1), switch_pipeline=stage2_pipe),
-        dict(type="EarlyStoppingHook", monitor="coco/bbox_mAP", rule="greater", patience=int(f["patience"])),
+        # no EarlyStoppingHook: mmengine 0.10.7's stopped rtm_01 at epoch 36 while val mAP was still rising
+        # ("no improvement in 30 records, best 0.461" with 0.523 at epoch 35). Full schedule; best.pth = best val mAP.
     ]
     if st2 == 0:
         cfg.custom_hooks = [h for h in cfg.custom_hooks if h["type"] != "PipelineSwitchHook"]

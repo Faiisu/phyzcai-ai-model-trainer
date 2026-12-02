@@ -886,6 +886,8 @@ def main():
                 out = run_dir / f"{tag}.json"
                 cmd = [PY, str(SCRIPTS / "benchmark.py"), "--model", str(model), "--gpu", str(fixed["bench_gpu"]),
                        "--out", str(out)]
+                if fixed.get("bench_conf") is not None:   # deploy pre-NMS threshold (detections >= 0.4 unchanged)
+                    cmd += ["--conf", str(fixed["bench_conf"])]
                 st, _, secs = run_stage(tag, cmd, run_dir / f"{tag}.log", benv, 1800)
                 summary["timing_s"][tag] = secs
                 return (json.loads(out.read_text()) if st == "SUCCESS" and out.exists() else None), st

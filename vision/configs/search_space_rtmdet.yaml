@@ -20,7 +20,10 @@ fixed:
   seed: 0
   device: 1                               # physical GPU for training/export/eval; GPU 0 is the benchmark GPU
   bench_gpu: 0
-  patience: 30                            # EarlyStoppingHook on val coco/bbox_mAP
+  patience: 30                            # unused: no early stopping (mmengine 0.10.7 hook misfired), full schedule
+  bench_conf: 0.25                        # benchmark pre-NMS score threshold = deploy setting. RTMDet scores
+                                          # ~all anchors >= 0.001 (NMS of 13k boxes = 78 ms CPU); any value <= 0.4
+                                          # gives identical detections >= 0.4. Eval keeps 0.001 (mAP).
   workers: 8
   optimizer: AdamW
   data: runs/_derived/split_v1_train.json # COCO files written by collar.data.write_coco_files (absolute image paths)
