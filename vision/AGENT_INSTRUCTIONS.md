@@ -31,7 +31,11 @@ inference VRAM (MB) — **while accuracy stays acceptable**:
 - `cache/weights/yolo11{n,s,m}.pt` — COCO weights; every run starts from them (downloaded on first use).
   **Never** start from `collar_trained_1280_best.pt` (it was trained on a split containing our VAL).
 - `scripts/run_experiment.py` — validate config, train, export ONNX, eval val + GT, benchmark, MLflow,
-  write `runs/exp/<run>/summary.json` and `runs/last_run_summary.json`.
+  write `runs/exp/<run>/summary.json` and `runs/last_run_summary.json`. The MLflow run (name = run name,
+  experiment `collar-autotrain`) is created before training with status RUNNING (id in
+  `runs/exp/<run>/mlflow_run_id.txt`), gets live per-epoch curves (`epoch_*`, step = epoch) and is
+  ended FINISHED (SUCCESS) / FAILED / KILLED (interrupted). MLflow errors do not stop a run; they are
+  listed in `summary.json` → `mlflow` (`ok`, `errors`, `epoch_log_failures`).
 - `scripts/eval.py` — accuracy of an ONNX on `--set val` or `--set gt` (used by run_experiment).
 - `scripts/benchmark.py` — latency/VRAM of an ONNX on GPU 0 (fresh process, used by run_experiment).
 - `runs/exp/exp_NN_<hash>/` — per-run outputs; `runs/best/` — copy of the current best run.
@@ -56,7 +60,8 @@ Repeat until a Stop Condition is met:
    .venv-vision/bin/python vision/scripts/run_experiment.py --config vision/configs/train.yaml \
        --hypothesis "<short hypothesis>"
    ```
-   It takes ~20–40 min for 1280 px (less for smaller sizes); run it in the background and poll sparingly.
+   It takes ~20–40 min for 1280 px (less for smaller sizes); run it in the background and poll sparingly
+   (progress: the run's `epoch_*` curves in MLflow, or `runs/exp/<run>/train/results.csv`).
    If only export settings changed (`export_half`), the identical earlier training is reused
    automatically (`train_reused_from` in the summary) and the run takes ~2 min.
    Read `vision/runs/last_run_summary.json`:
@@ -65,6 +70,9 @@ Repeat until a Stop Condition is met:
      An OOM is not a REVERT of the idea, just retry it with a smaller batch.
    - `status == "FAILED"` / `"TIMEOUT"`: read `error_tail` and the stage log in the run dir
      (`train.log`, `export.log`, `eval_val.log`, `bench.log`); fix and retry.
+   - `status == "INTERRUPTED"`: the driver got SIGTERM/SIGINT/SIGHUP (`interrupted.stage` says where);
+     the stage was stopped and the MLflow run is KILLED. No result — rerun it (an interruption is not a
+     REVERT and does not count as a run).
    - `SKIPPED` on stdout: this exact config already finished; its summary was printed. Pick another.
 4. **Inspect the result (VAL only)**
    - `val`: precision / recall / f1 @0.4, mAP50, mAP50_95, fp_per_img, `recall_by_width@0.4`.

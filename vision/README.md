@@ -61,6 +61,7 @@ if plotting during training needs it) so nothing gets written to ~/.config. Loca
 `os.environ.setdefault`, so variables already set in the shell win. `${VISION_ROOT}` in
 `.env` expands to the absolute `vision/` directory, so the tree can be moved freely.
 MLflow: same as the LLM track. Start the UI with `./scripts/start_mlflow_ui.sh` (port 5000) and open the `collar-autotrain` experiment; agents use `./scripts/start_mlflow_mcp.sh`. Vision code logs over HTTP (`MLFLOW_TRACKING_URI=http://127.0.0.1:5000`), so the UI server must be running during training.
+`run_experiment.py` creates its MLflow run before training and logs per-epoch `epoch_*` curves live (status RUNNING until the run ends).
 
 ## Import convention
 

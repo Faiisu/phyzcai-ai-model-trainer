@@ -9,8 +9,16 @@ Steps (each in its own subprocess, so a crash or OOM in one is caught and report
   3. export best.pt -> ONNX (static 1x3xSxS, opset from search_space fixed, FP16 if export_half)
   4. vision/scripts/eval.py on that ONNX: --set val (DECISION set) and --set gt (FROZEN, report only)
   5. vision/scripts/benchmark.py on that ONNX (fresh process, ORT CUDA, GPU `bench_gpu`)
-  6. write vision/runs/exp/<run>/summary.json + vision/runs/last_run_summary.json, log one MLflow
-     run (experiment collar-autotrain): params, metrics val_* / gt_* / bench_* / train_*, artifacts.
+  6. write vision/runs/exp/<run>/summary.json + vision/runs/last_run_summary.json and finish the MLflow
+     run: metrics val_* / gt_* / bench_* / train_*, artifacts, status FINISHED / FAILED / KILLED.
+
+MLflow (experiment collar-autotrain, one run per experiment, run name = <run>): the run is created
+BEFORE training (params, config, hypothesis tag, tag status=RUNNING; id in <run>/mlflow_run_id.txt),
+the training worker logs per-epoch curves into it live (epoch_* metrics, step = epoch 1..N, so progress
+is visible in the UI while training), and the driver finally logs the results into the same run and
+ends it. MLflow errors never stop training; they are reported in summary.json (`mlflow`).
+SIGTERM/SIGINT/SIGHUP stop the running stage (whole process group), write summary.json with status
+INTERRUPTED (failed_stage = stage reached) and end the MLflow run as KILLED.
 
 Training reuse: if an earlier SUCCESS run has the same train_hash (config + fixed settings except
 export-only keys export_half / onnx_opset / onnx_simplify), its best.pt is copied and training is
@@ -23,8 +31,8 @@ same-session ratios; decision_hint uses them.
 
 Run name: exp_<NN>_<8-char hash of config + fixed settings + data>. If a SUCCESS summary exists for
 the same hash, it is printed and nothing is trained (use --force to train again).
-status: SUCCESS | OOM | FAILED | TIMEOUT (failed_stage says where) | REJECTED (invalid config).
-Exit code 0 only for SUCCESS.
+status: SUCCESS | OOM | FAILED | TIMEOUT | INTERRUPTED (failed_stage says where) | REJECTED (invalid config).
+Exit code 0 only for SUCCESS (128+signal for INTERRUPTED).
 """
 from __future__ import annotations
 
@@ -61,6 +69,41 @@ OOM_RE = re.compile(r"OutOfMemoryError|CUDA out of memory|CUBLAS_STATUS_ALLOC_FA
 WB_KEYS = {"<32": "w_lt32", "32-64": "w32_64", "64-128": "w64_128", ">=128": "w_ge128"}
 HASH_EXCLUDE = {"device", "bench_gpu", "train_timeout_s"}   # do not change what is trained
 EXPORT_ONLY = {"export_half", "onnx_opset", "onnx_simplify"}   # change the ONNX, not the training
+MLFLOW_ID_FILE = "mlflow_run_id.txt"            # in the run dir; shared by the driver and the train worker
+EPOCH_LOG_FILE = "mlflow_epoch_log.json"        # written by the train worker after every epoch (counts/errors)
+# Ultralytics per-epoch keys (results.csv columns) -> MLflow metric names. lr/pgN -> epoch_lr_pgN.
+EPOCH_METRICS = {
+    "train/box_loss": "epoch_train_box_loss", "train/cls_loss": "epoch_train_cls_loss",
+    "train/dfl_loss": "epoch_train_dfl_loss",
+    "val/box_loss": "epoch_val_box_loss", "val/cls_loss": "epoch_val_cls_loss", "val/dfl_loss": "epoch_val_dfl_loss",
+    "metrics/precision(B)": "epoch_val_precision", "metrics/recall(B)": "epoch_val_recall",
+    "metrics/mAP50(B)": "epoch_val_mAP50", "metrics/mAP50-95(B)": "epoch_val_mAP50_95",
+}
+MLFLOW_TERMINAL = {"SUCCESS": "FINISHED", "INTERRUPTED": "KILLED"}   # anything else -> FAILED
+# a dead MLflow server must not stall training for minutes per call (mlflow default: 7 retries, 120 s)
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "15")
+
+
+class Interrupted(BaseException):
+    """Raised in the driver by SIGTERM/SIGINT/SIGHUP (BaseException: not swallowed by `except Exception`)."""
+
+    def __init__(self, signum: int):
+        super().__init__(signum)
+        self.signum = signum
+
+
+def _raise_interrupted(signum, _frame):
+    raise Interrupted(signum)
+
+
+def epoch_metric_name(key: str) -> str | None:
+    """MLflow name for an Ultralytics per-epoch key, None if it is not logged per epoch."""
+    if key in EPOCH_METRICS:
+        return EPOCH_METRICS[key]
+    if key.startswith("lr/"):
+        return "epoch_" + re.sub(r"[^0-9A-Za-z_.-]+", "_", key).strip("_")
+    return None
 
 
 # ---------------------------------------------------------------- helpers
@@ -163,8 +206,29 @@ class GPUMonitor:
         self._t.join(timeout=10)
 
 
+CURRENT = {"stage": "setup"}       # stage the driver is in (failed_stage of an INTERRUPTED run)
+
+
+def kill_group(proc: subprocess.Popen, grace: float):
+    """SIGTERM the stage's process group, SIGKILL whatever is left after `grace` s, reap the leader."""
+    def _sig(sig):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+    if grace > 0:
+        _sig(signal.SIGTERM)
+        try:
+            proc.wait(timeout=grace)
+        except subprocess.TimeoutExpired:
+            pass
+    _sig(signal.SIGKILL)
+    proc.wait()
+
+
 def run_stage(name: str, cmd: list[str], log: Path, env: dict, timeout: int, monitor: GPUMonitor | None = None):
     """Run a subprocess (own process group), stdout+stderr -> log. Returns (status, rc, seconds)."""
+    CURRENT["stage"] = name
     t0 = time.time()
     with open(log, "w") as lf:
         lf.write(f"$ {' '.join(cmd)}\n")
@@ -175,22 +239,19 @@ def run_stage(name: str, cmd: list[str], log: Path, env: dict, timeout: int, mon
             monitor.pid = proc.pid
 
         def _forward(signum, _frame):                          # do not orphan the stage on Ctrl-C / kill
-            try:
-                os.killpg(proc.pid, signal.SIGTERM)
-            except ProcessLookupError:
-                pass
-            raise SystemExit(128 + signum)
+            for s_ in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+                signal.signal(s_, signal.SIG_IGN)              # a 2nd signal must not cut the cleanup short
+            print(f"[{name}] {signal.Signals(signum).name}: stopping stage (process group {proc.pid})",
+                  flush=True)
+            kill_group(proc, 30)
+            raise Interrupted(signum)
         old = {s_: signal.signal(s_, _forward) for s_ in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
         try:
             rc = proc.wait(timeout=timeout)
             status = "SUCCESS" if rc == 0 else "FAILED"
+            kill_group(proc, 0)                                # stray dataloader workers, if any
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGTERM)
-            try:
-                proc.wait(timeout=60)
-            except subprocess.TimeoutExpired:
-                os.killpg(proc.pid, signal.SIGKILL)
-                proc.wait()
+            kill_group(proc, 60)
             rc, status = 124, "TIMEOUT"
         finally:
             for s_, h in old.items():
@@ -225,11 +286,67 @@ def worker_train(rt: dict):
     c, f = rt["config"], rt["fixed"]
     print("ultralytics train:", json.dumps({"weights": rt["weights"], **c}), flush=True)
     model = YOLO(rt["weights"])
+    model.add_callback("on_fit_epoch_end", _epoch_logger(Path(rt["run_dir"])))
     model.train(data=rt["data"], epochs=c["epochs"], imgsz=c["imgsz"], batch=c["batch"], lr0=c["lr0"],
                 mosaic=c["mosaic"], scale=c["scale"], copy_paste=c["copy_paste"], close_mosaic=c["close_mosaic"],
                 optimizer=f["optimizer"], seed=f["seed"], deterministic=f["deterministic"], patience=f["patience"],
                 workers=f["workers"], device=0, project=rt["run_dir"], name="train", exist_ok=True,
                 pretrained=True, plots=True, verbose=True)
+
+
+def _epoch_logger(run_dir: Path):
+    """Ultralytics on_fit_epoch_end callback: per-epoch metrics -> the driver's MLflow run (by run id).
+
+    Never raises: failures are counted in <run_dir>/mlflow_epoch_log.json, which the driver puts in
+    summary.json. step = epoch number as in results.csv (1..N)."""
+    state = {"run_id": None, "epochs_logged": 0, "epochs_failed": 0, "values_logged": 0, "values_failed": 0,
+             "last_epoch": None, "last_error": ""}
+    out = run_dir / EPOCH_LOG_FILE
+    idf = run_dir / MLFLOW_ID_FILE
+    client = None
+    if idf.exists() and idf.read_text().strip():
+        state["run_id"] = idf.read_text().strip()
+        try:
+            from mlflow.tracking import MlflowClient
+            client = MlflowClient(os.environ.get("MLFLOW_TRACKING_URI"))
+        except Exception as e:                                   # noqa: BLE001
+            state["last_error"] = f"MlflowClient: {type(e).__name__}: {e}"
+    else:
+        state["last_error"] = f"no {MLFLOW_ID_FILE} (MLflow run was not created): per-epoch logging disabled"
+
+    def _save():
+        try:
+            out.write_text(json.dumps(state, indent=2))
+        except Exception:                                        # noqa: BLE001
+            pass
+    _save()
+
+    def on_fit_epoch_end(trainer):
+        if "val/box_loss" not in (trainer.metrics or {}):
+            return      # final_eval() re-validates best.pt (no val losses): not a training epoch
+        step = int(trainer.epoch) + 1
+        n = 0
+        try:
+            from mlflow.entities import Metric
+            vals = {**trainer.label_loss_items(trainer.tloss, prefix="train"), **trainer.metrics,
+                    **(getattr(trainer, "lr", None) or {})}
+            ts = int(time.time() * 1000)
+            ms = [Metric(epoch_metric_name(k), float(v), ts, step) for k, v in vals.items()
+                  if epoch_metric_name(k) and v is not None]
+            n = len(ms)
+            if client is None:
+                raise RuntimeError(state["last_error"] or "no MLflow client")
+            client.log_batch(state["run_id"], metrics=ms)
+            state["epochs_logged"] += 1
+            state["values_logged"] += n
+        except Exception as e:                                   # noqa: BLE001  (never break training)
+            state["epochs_failed"] += 1
+            state["values_failed"] += n or len(EPOCH_METRICS)
+            state["last_error"] = f"epoch {step}: {type(e).__name__}: {str(e)[:300]}"
+            print(f"WARNING: MLflow per-epoch logging failed: {state['last_error']}", flush=True)
+        state["last_epoch"] = step
+        _save()
+    return on_fit_epoch_end
 
 
 def worker_export(rt: dict):
@@ -374,55 +491,101 @@ def mlflow_ok(uri: str) -> tuple[bool, str]:
         return False, str(e)
 
 
-def log_mlflow(summary: dict, run_dir: Path, cfg_path: Path, hypothesis: str) -> tuple[str | None, str]:
+def _client():
+    from mlflow.tracking import MlflowClient
+    return MlflowClient(os.environ["MLFLOW_TRACKING_URI"])
+
+
+def mlflow_start(summary: dict, run_dir: Path, cfg_path: Path, hypothesis: str, mlflow_name: str,
+                 extra_tags: dict) -> tuple[str | None, str]:
+    """Create the experiment's MLflow run before training (status RUNNING); id -> run_dir/mlflow_run_id.txt."""
     try:
-        import mlflow
-        mlflow.set_tracking_uri(os.environ["MLFLOW_TRACKING_URI"])
-        mlflow.set_experiment(os.environ.get("MLFLOW_EXPERIMENT_NAME", "collar-autotrain"))
-        with mlflow.start_run(run_name=summary["run_name"]) as run:
-            params = {k: v for k, v in summary["config"].items()}
-            params.update({f"fixed_{k}": v for k, v in summary["fixed"].items()})
-            params.update(config_hash=summary["config_hash"], run_name=summary["run_name"],
-                          weights=Path(summary["paths"]["weights_init"]).name)
-            mlflow.log_params({k: str(v)[:250] for k, v in params.items()})
-            mlflow.set_tags({"status": summary["status"], "hypothesis": hypothesis[:5000],
-                             "passes_floor": str(summary["passes_floor"]), "track": "vision-yolo",
-                             "failed_stage": summary.get("failed_stage") or "",
-                             "decision_hint": summary["decision_hint"]["hint"],
-                             "gt_rule": "GT metrics are report-only; never used for KEEP/REVERT"})
-            for k, v in flat_metrics(summary).items():
-                mlflow.log_metric(k, float(v))
-            mlflow.log_artifact(str(run_dir / "summary.json"))
-            mlflow.log_artifact(str(cfg_path), artifact_path="config")
-            mlflow.log_artifact(str(SEARCH_SPACE), artifact_path="config")
-            for sub in ("eval_val", "eval_gt"):
-                idx = run_dir / sub / "errors" / "index.csv"
-                if idx.exists():
-                    mlflow.log_artifact(str(idx), artifact_path=f"{sub}")
-                mj = run_dir / sub / "metrics.json"
-                if mj.exists():
-                    mlflow.log_artifact(str(mj), artifact_path=f"{sub}")
-            for f in ("bench.json", "bench_best.json", "bench_again.json", "export.json", "train/results.csv", "train/args.yaml", "train/results.png"):
-                if (run_dir / f).exists():
-                    mlflow.log_artifact(str(run_dir / f), artifact_path="run")
-            for f in sorted(run_dir.glob("*.log")):
-                mlflow.log_artifact(str(f), artifact_path="logs")
-            return run.info.run_id, ""
+        from mlflow.entities import Param
+        c = _client()
+        name = os.environ.get("MLFLOW_EXPERIMENT_NAME", "collar-autotrain")
+        exp = c.get_experiment_by_name(name)
+        exp_id = exp.experiment_id if exp else c.create_experiment(name)
+        tags = {"status": "RUNNING", "hypothesis": hypothesis[:5000], "track": "vision-yolo",
+                "config_hash": summary["config_hash"], "train_hash": summary["train_hash"],
+                "gt_rule": "GT metrics are report-only; never used for KEEP/REVERT", **extra_tags}
+        run = c.create_run(exp_id, run_name=mlflow_name, tags=tags)
+        rid = run.info.run_id
+        (run_dir / MLFLOW_ID_FILE).write_text(rid + "\n")
+        summary["mlflow"]["url"] = f"{os.environ['MLFLOW_TRACKING_URI'].rstrip('/')}/#/experiments/{exp_id}/runs/{rid}"
+        params = dict(summary["config"])
+        params.update({f"fixed_{k}": v for k, v in summary["fixed"].items()})
+        params.update(config_hash=summary["config_hash"], run_name=summary["run_name"],
+                      weights=Path(summary["paths"]["weights_init"]).name)
+        c.log_batch(rid, params=[Param(k, str(v)[:250]) for k, v in params.items()])
+        c.log_artifact(rid, str(cfg_path), artifact_path="config")
+        c.log_artifact(rid, str(SEARCH_SPACE), artifact_path="config")
+        return rid, ""
     except Exception as e:                                       # noqa: BLE001
         return None, f"{type(e).__name__}: {e}"
 
 
+def mlflow_log_history(run_id: str, results_csv: Path) -> tuple[int, str]:
+    """Back-fill epoch_* curves from a results.csv (reused training). Returns (#values, error)."""
+    try:
+        from mlflow.entities import Metric
+        rows = [{k.strip(): v for k, v in r.items()} for r in csv.DictReader(open(results_csv))]
+        ms = [Metric(epoch_metric_name(k), float(v), 0, int(float(r["epoch"])))
+              for r in rows for k, v in r.items() if epoch_metric_name(k) and v not in ("", None)]
+        c = _client()
+        for i in range(0, len(ms), 1000):
+            c.log_batch(run_id, metrics=ms[i:i + 1000])
+        return len(ms), ""
+    except Exception as e:                                       # noqa: BLE001
+        return 0, f"{type(e).__name__}: {e}"
+
+
+def mlflow_finish(run_id: str, summary: dict, run_dir: Path) -> str:
+    """Final metrics/tags/artifacts into the same run, then end it (FINISHED / FAILED / KILLED)."""
+    errs = []
+    try:
+        from mlflow.entities import Metric, RunTag
+        c = _client()
+        ts = int(time.time() * 1000)
+        c.log_batch(run_id, metrics=[Metric(k, float(v), ts, 0) for k, v in flat_metrics(summary).items()],
+                    tags=[RunTag(k, str(v)) for k, v in {
+                        "status": summary["status"], "passes_floor": summary["passes_floor"],
+                        "failed_stage": summary.get("failed_stage") or "",
+                        "decision_hint": summary["decision_hint"]["hint"],
+                        "epoch_log_failures": (summary.get("mlflow") or {}).get("epoch_log_failures", 0)}.items()])
+        c.log_artifact(run_id, str(run_dir / "summary.json"))
+        for sub in ("eval_val", "eval_gt"):
+            for f in (run_dir / sub / "errors" / "index.csv", run_dir / sub / "metrics.json"):
+                if f.exists():
+                    c.log_artifact(run_id, str(f), artifact_path=sub)
+        for f in ("bench.json", "bench_best.json", "bench_again.json", "export.json", "train/results.csv",
+                  "train/args.yaml", "train/results.png"):
+            if (run_dir / f).exists():
+                c.log_artifact(run_id, str(run_dir / f), artifact_path="run")
+        for f in sorted(run_dir.glob("*.log")):
+            c.log_artifact(run_id, str(f), artifact_path="logs")
+    except Exception as e:                                       # noqa: BLE001
+        errs.append(f"final logging: {type(e).__name__}: {e}")
+    try:                                                         # always try to close the run
+        _client().set_terminated(run_id, MLFLOW_TERMINAL.get(summary["status"], "FAILED"))
+    except Exception as e:                                       # noqa: BLE001
+        errs.append(f"set_terminated: {type(e).__name__}: {e}")
+    return "; ".join(errs)
+
+
 # ---------------------------------------------------------------- main
 
-def write_summary(summary: dict, run_dir: Path | None):
+def write_summary(summary: dict, run_dir: Path | None, last: bool = True):
     txt = json.dumps(summary, indent=2, default=str)
     if run_dir:
         (run_dir / "summary.json").write_text(txt + "\n")
+    if not last:
+        return
     LAST.parent.mkdir(parents=True, exist_ok=True)
     LAST.write_text(txt + "\n")
 
 
 def main():
+    global EXP_ROOT, LAST          # rebound by --smoke-epochs only
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="vision/configs/train.yaml")
     ap.add_argument("--hypothesis", default="")
@@ -432,6 +595,10 @@ def main():
     ap.add_argument("--worker", choices=["train", "export"], help=argparse.SUPPRESS)
     ap.add_argument("--run-dir", help=argparse.SUPPRESS)
     ap.add_argument("--reuse-train", help="run dir whose train/weights/best.pt to reuse (training config must match)")
+    # Debug only, deliberately hidden and NOT for the loop: train N epochs instead of the config's,
+    # write everything under runs/exp/_smoke/ (own numbering and last_run_summary.json), no skip/auto-reuse,
+    # MLflow run tagged smoke=true. Used to test this script's plumbing.
+    ap.add_argument("--smoke-epochs", type=int, help=argparse.SUPPRESS)
     a = ap.parse_args()
 
     if a.worker:
@@ -461,6 +628,12 @@ def main():
     if errs:
         reject(errs)
     cfg = {k: cfg[k] for k in space["search"]}               # canonical key order
+    smoke = a.smoke_epochs is not None
+    if smoke:
+        EXP_ROOT = EXP_ROOT / "_smoke"
+        LAST = EXP_ROOT / "last_run_summary.json"
+        cfg["epochs"] = int(a.smoke_epochs)
+        print(f"SMOKE MODE: epochs={cfg['epochs']}, outputs under {EXP_ROOT}", flush=True)
 
     uri = os.environ.get("MLFLOW_TRACKING_URI", "")
     ok, msg = mlflow_ok(uri)
@@ -475,7 +648,7 @@ def main():
         subprocess.run([PY, str(SCRIPTS / "make_yolo_dataset.py"), "--split", fixed["split"]], check=True)
     split_json = paths.SPLITS / f"{fixed['split']}.json"
     hash_src = {"config": cfg, "fixed": {k: v for k, v in fixed.items() if k not in HASH_EXCLUDE},
-                "split_md5": md5(split_json)}
+                "split_md5": md5(split_json), **({"smoke": True} if smoke else {})}
     chash = hashlib.sha1(json.dumps(hash_src, sort_keys=True).encode()).hexdigest()[:8]
     train_src = {"config": {k: v for k, v in cfg.items() if k not in EXPORT_ONLY},
                  "fixed": {k: v for k, v in fixed.items() if k not in HASH_EXCLUDE | EXPORT_ONLY},
@@ -484,7 +657,7 @@ def main():
 
     EXP_ROOT.mkdir(parents=True, exist_ok=True)
     existing = sorted(d for d in EXP_ROOT.iterdir() if d.is_dir() and re.fullmatch(r"exp_\d+_[0-9a-f]{8}", d.name))
-    if not a.force:
+    if not a.force and not smoke:
         for d in existing:
             if d.name.endswith("_" + chash) and (d / "summary.json").exists():
                 s = json.loads((d / "summary.json").read_text())
@@ -504,7 +677,7 @@ def main():
             print(f"ERROR: --reuse-train {src}: training config differs ({mism}) or best.pt missing", file=sys.stderr)
             sys.exit(2)
         reuse = src
-    elif not a.force:
+    elif not a.force and not smoke:
         for d in reversed(existing):
             sj = d / "summary.json"
             if sj.exists() and (d / "train" / "weights" / "best.pt").exists():
@@ -530,8 +703,37 @@ def main():
                "gpu_before": gpu_snapshot(),
                "paths": {"run_dir": str(run_dir), "config": str(cfg_path), "weights_init": str(weights),
                          "data": str(data_yaml)},
-               "error_tail": "", "created": time.strftime("%Y-%m-%dT%H:%M:%S")}
+               "error_tail": "", "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "mlflow": {"run_id": None, "ok": True, "errors": [], "epoch_log_failures": 0}}
+    if smoke:
+        summary["smoke"] = {"epochs": cfg["epochs"], "note": "debug run (--smoke-epochs), not a loop experiment"}
     t_all = time.time()
+    for s_ in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):  # from here on a signal -> INTERRUPTED summary
+        signal.signal(s_, _raise_interrupted)
+
+    def mlflow_problem(msg: str):
+        summary["mlflow"]["ok"] = False
+        summary["mlflow"]["errors"].append(msg)
+        summary["mlflow_error"] = "; ".join(summary["mlflow"]["errors"])
+        print(f"WARNING: MLFLOW PROBLEM ({msg}). Training continues; see summary.json `mlflow`.",
+              file=sys.stderr, flush=True)
+
+    # MLflow run first (status RUNNING), so the UI shows the run and its epoch curves while it trains
+    extra_tags = {"train_reused_from": str(reuse) if reuse else ""}
+    if smoke:
+        extra_tags["smoke"] = "true"
+    run_id = None
+    try:
+        write_summary(summary, run_dir, last=False)
+        run_id, err = mlflow_start(summary, run_dir, cfg_path, a.hypothesis,
+                                   ("smoke_" if smoke else "") + run_name, extra_tags)
+    except Interrupted:
+        err = "interrupted while creating the MLflow run"
+    summary["mlflow"]["run_id"] = summary["mlflow_run_id"] = run_id
+    if err:
+        mlflow_problem(f"could not create the MLflow run at start: {err}")
+    else:
+        print(f"MLflow run {run_id} (RUNNING, live epoch_* curves): {summary['mlflow'].get('url')}", flush=True)
 
     def fail(stage: str, status: str, log: Path):
         summary.update(status=status, failed_stage=stage, error_tail=tail(log))
@@ -539,118 +741,151 @@ def main():
     env = stage_env(gpu)
     me = [PY, str(Path(__file__).resolve())]
 
-    # 0. COCO weights (only yolo11{n,s,m}.pt, downloaded into cache/weights when missing)
-    if not weights.exists():
-        log = run_dir / "weights.log"
-        st, _, _ = run_stage("weights", [PY, "-c", "import sys; from ultralytics.utils.downloads import "
-                                         "attempt_download_asset as d; print(d(sys.argv[1]))", str(weights)],
-                             log, {**os.environ, "YOLO_AUTOINSTALL": "False"}, 900)
-        if st != "SUCCESS" or not weights.exists():
-            fail("weights", "FAILED", log)
+    def stages():
+        # 0. COCO weights (only yolo11{n,s,m}.pt, downloaded into cache/weights when missing)
+        if not weights.exists():
+            log = run_dir / "weights.log"
+            st, _, _ = run_stage("weights", [PY, "-c", "import sys; from ultralytics.utils.downloads import "
+                                             "attempt_download_asset as d; print(d(sys.argv[1]))", str(weights)],
+                                 log, {**os.environ, "YOLO_AUTOINSTALL": "False"}, 900)
+            if st != "SUCCESS" or not weights.exists():
+                fail("weights", "FAILED", log)
 
-    # 1. train (or reuse an identical training)
-    if summary["status"] == "RUNNING" and reuse:
-        shutil.copytree(reuse / "train", run_dir / "train")
-        s0 = json.loads((reuse / "summary.json").read_text()) if (reuse / "summary.json").exists() else {}
-        summary["train"] = {**(s0.get("train") or read_results_csv(run_dir / "train" / "results.csv")),
-                            "reused_from": str(reuse)}
-        summary["timing_s"]["train"] = 0.0
-        summary["timing_s"]["train_original"] = (s0.get("timing_s") or {}).get("train")
-        summary["paths"]["best_pt"] = str(run_dir / "train" / "weights" / "best.pt")
-        print(f"[train] REUSED from {reuse} (identical training config)", flush=True)
-    elif summary["status"] == "RUNNING":
-        log = run_dir / "train.log"
-        mon = GPUMonitor(gpu)
-        mon.start()
-        st, rc, secs = run_stage("train", me + ["--worker", "train", "--run-dir", str(run_dir)], log, env,
-                                 int(fixed["train_timeout_s"]), mon)
-        mon.stop()
-        summary["timing_s"]["train"] = secs
-        summary["train"] = {"peak_proc_vram_mb": round(mon.peak_proc_mb), "peak_device_vram_mb": round(mon.peak_dev_mb),
-                            "peak_temp_c": mon.peak_temp_c, "return_code": rc,
-                            **read_results_csv(run_dir / "train" / "results.csv")}
-        best_pt = run_dir / "train" / "weights" / "best.pt"
-        summary["paths"]["best_pt"] = str(best_pt)
-        if st != "SUCCESS":
-            fail("train", st, log)
-        elif not best_pt.exists():
-            fail("train", "FAILED", log)
-            summary["error_tail"] += "\n(best.pt missing after training)"
+        # 1. train (or reuse an identical training)
+        if summary["status"] == "RUNNING" and reuse:
+            shutil.copytree(reuse / "train", run_dir / "train")
+            s0 = json.loads((reuse / "summary.json").read_text()) if (reuse / "summary.json").exists() else {}
+            summary["train"] = {**(s0.get("train") or read_results_csv(run_dir / "train" / "results.csv")),
+                                "reused_from": str(reuse)}
+            summary["timing_s"]["train"] = 0.0
+            summary["timing_s"]["train_original"] = (s0.get("timing_s") or {}).get("train")
+            summary["paths"]["best_pt"] = str(run_dir / "train" / "weights" / "best.pt")
+            print(f"[train] REUSED from {reuse} (identical training config)", flush=True)
+            if run_id and (run_dir / "train" / "results.csv").exists():   # epoch curves of the reused training
+                n, err = mlflow_log_history(run_id, run_dir / "train" / "results.csv")
+                summary["mlflow"]["epoch_values_backfilled"] = n
+                if err:
+                    mlflow_problem(f"epoch history back-fill: {err}")
+        elif summary["status"] == "RUNNING":
+            log = run_dir / "train.log"
+            mon = GPUMonitor(gpu)
+            mon.start()
+            st, rc, secs = run_stage("train", me + ["--worker", "train", "--run-dir", str(run_dir)], log, env,
+                                     int(fixed["train_timeout_s"]), mon)
+            mon.stop()
+            summary["timing_s"]["train"] = secs
+            summary["train"] = {"peak_proc_vram_mb": round(mon.peak_proc_mb), "peak_device_vram_mb": round(mon.peak_dev_mb),
+                                "peak_temp_c": mon.peak_temp_c, "return_code": rc,
+                                **read_results_csv(run_dir / "train" / "results.csv")}
+            best_pt = run_dir / "train" / "weights" / "best.pt"
+            summary["paths"]["best_pt"] = str(best_pt)
+            if st != "SUCCESS":
+                fail("train", st, log)
+            elif not best_pt.exists():
+                fail("train", "FAILED", log)
+                summary["error_tail"] += "\n(best.pt missing after training)"
 
-    # 2. export
-    if summary["status"] == "RUNNING":
-        log = run_dir / "export.log"
-        st, rc, secs = run_stage("export", me + ["--worker", "export", "--run-dir", str(run_dir)], log, env, 1800)
-        summary["timing_s"]["export"] = secs
-        if st != "SUCCESS" or not (run_dir / "export.json").exists():
-            fail("export", "FAILED" if st == "SUCCESS" else st, log)
-        else:
-            summary["export"] = json.loads((run_dir / "export.json").read_text())
-            summary["paths"]["onnx"] = summary["export"]["onnx"]
+        # 2. export
+        if summary["status"] == "RUNNING":
+            log = run_dir / "export.log"
+            st, rc, secs = run_stage("export", me + ["--worker", "export", "--run-dir", str(run_dir)], log, env, 1800)
+            summary["timing_s"]["export"] = secs
+            if st != "SUCCESS" or not (run_dir / "export.json").exists():
+                fail("export", "FAILED" if st == "SUCCESS" else st, log)
+            else:
+                summary["export"] = json.loads((run_dir / "export.json").read_text())
+                summary["paths"]["onnx"] = summary["export"]["onnx"]
 
-    # 3. eval on val (decision) and GT (report only)
-    for set_, key in (("val", "val"), ("gt", "gt")):
-        if summary["status"] != "RUNNING":
-            break
-        log = run_dir / f"eval_{set_}.log"
-        cmd = [PY, str(SCRIPTS / "eval.py"), "--model", str(run_dir / "model.onnx"), "--kind", "yolo",
-               "--set", set_, "--split", fixed["split"], "--name", f"{run_name}_{set_}",
-               "--out", str(run_dir / f"eval_{set_}"), "--gpu", "0"]
-        st, rc, secs = run_stage(f"eval_{set_}", cmd, log, env, 1800)
-        summary["timing_s"][f"eval_{set_}"] = secs
-        summary[key] = eval_block(run_dir / f"eval_{set_}")
-        if st != "SUCCESS" or not summary[key]:
-            fail(f"eval_{set_}", "FAILED" if st == "SUCCESS" else st, log)
-    if summary["gt"]:
-        summary["gt"]["note"] = "FROZEN GT set: report only, never used for KEEP/REVERT"
+        # 3. eval on val (decision) and GT (report only)
+        for set_, key in (("val", "val"), ("gt", "gt")):
+            if summary["status"] != "RUNNING":
+                break
+            log = run_dir / f"eval_{set_}.log"
+            cmd = [PY, str(SCRIPTS / "eval.py"), "--model", str(run_dir / "model.onnx"), "--kind", "yolo",
+                   "--set", set_, "--split", fixed["split"], "--name", f"{run_name}_{set_}",
+                   "--out", str(run_dir / f"eval_{set_}"), "--gpu", "0"]
+            st, rc, secs = run_stage(f"eval_{set_}", cmd, log, env, 1800)
+            summary["timing_s"][f"eval_{set_}"] = secs
+            summary[key] = eval_block(run_dir / f"eval_{set_}")
+            if st != "SUCCESS" or not summary[key]:
+                fail(f"eval_{set_}", "FAILED" if st == "SUCCESS" else st, log)
+        if summary["gt"]:
+            summary["gt"]["note"] = "FROZEN GT set: report only, never used for KEEP/REVERT"
 
-    # 4. benchmark (fresh process each, bench GPU): candidate -> best -> candidate
-    if summary["status"] == "RUNNING":
-        benv = stage_env(int(fixed["bench_gpu"]))
+        # 4. benchmark (fresh process each, bench GPU): candidate -> best -> candidate
+        if summary["status"] == "RUNNING":
+            benv = stage_env(int(fixed["bench_gpu"]))
 
-        def bench(model: Path, tag: str):
-            out = run_dir / f"{tag}.json"
-            cmd = [PY, str(SCRIPTS / "benchmark.py"), "--model", str(model), "--gpu", str(fixed["bench_gpu"]),
-                   "--out", str(out)]
-            st, _, secs = run_stage(tag, cmd, run_dir / f"{tag}.log", benv, 1800)
-            summary["timing_s"][tag] = secs
-            return (json.loads(out.read_text()) if st == "SUCCESS" and out.exists() else None), st
+            def bench(model: Path, tag: str):
+                out = run_dir / f"{tag}.json"
+                cmd = [PY, str(SCRIPTS / "benchmark.py"), "--model", str(model), "--gpu", str(fixed["bench_gpu"]),
+                       "--out", str(out)]
+                st, _, secs = run_stage(tag, cmd, run_dir / f"{tag}.log", benv, 1800)
+                summary["timing_s"][tag] = secs
+                return (json.loads(out.read_text()) if st == "SUCCESS" and out.exists() else None), st
 
-        b, st = bench(run_dir / "model.onnx", "bench")
-        best_onnx = BEST / "model.onnx"
-        best_sum = json.loads((BEST / "summary.json").read_text()) if (BEST / "summary.json").exists() else {}
-        paired = None
-        if b and best_onnx.exists() and best_sum.get("config_hash") != chash:
-            bb, _ = bench(best_onnx, "bench_best")
-            b2, _ = bench(run_dir / "model.onnx", "bench_again")
-            if bb and b2:
-                e2e = (b["e2e"]["median_ms"] + b2["e2e"]["median_ms"]) / 2
-                run_ms = (b["session_run"]["median_ms"] + b2["session_run"]["median_ms"]) / 2
-                paired = {"best_run": best_sum.get("run_name"),
-                          "cand_e2e_median_ms": round(e2e, 3), "best_e2e_median_ms": bb["e2e"]["median_ms"],
-                          "cand_run_median_ms": round(run_ms, 3), "best_run_median_ms": bb["session_run"]["median_ms"],
-                          "cand_vram_steady_mb": b["vram_steady_mb"], "best_vram_steady_mb": bb["vram_steady_mb"],
-                          "e2e_ratio": round(e2e / bb["e2e"]["median_ms"], 4),
-                          "vram_ratio": round(b["vram_steady_mb"] / bb["vram_steady_mb"], 4),
-                          "cand_repeat_spread_pct": round(100 * abs(b["e2e"]["median_ms"] - b2["e2e"]["median_ms"])
-                                                          / e2e, 2),
-                          "sm_clock_mhz": [b.get("sm_clock_median_mhz"), bb.get("sm_clock_median_mhz"),
-                                           b2.get("sm_clock_median_mhz")],
-                          "note": "same-session comparison (cand, best, cand); use these ratios for KEEP/REVERT"}
-        if not b:
-            fail("bench", "FAILED" if st == "SUCCESS" else st, run_dir / "bench.log")
-        else:
-            summary["bench"] = {"e2e_median_ms": b["e2e"]["median_ms"], "e2e_p90_ms": b["e2e"]["p90_ms"],
-                                "run_median_ms": b["session_run"]["median_ms"], "run_p90_ms": b["session_run"]["p90_ms"],
-                                "vram_steady_mb": b["vram_steady_mb"], "vram_peak_mb": b["vram_peak_mb"],
-                                "onnx_size_mb": b["onnx_size_mb"], "input_size": b["input_size"],
-                                "input_dtype": b["input_dtype"], "gpu_index": b["gpu_index"], "gpu_name": b["gpu_name"],
-                                "gpu_shared": b["gpu_shared"], "other_processes": b["other_processes"],
-                                "gpu_util_before_pct": b["gpu_util_before_pct"],
-                                "cpu_loadavg_1m_before": b.get("cpu_loadavg_1m_before"),
-                                "gpu_temp_before_c": b.get("gpu_temp_before_c"),
-                                "sm_clock_median_mhz": b.get("sm_clock_median_mhz"),
-                                "bench_json": str(run_dir / "bench.json"), "paired": paired}
+            b, st = bench(run_dir / "model.onnx", "bench")
+            best_onnx = BEST / "model.onnx"
+            best_sum = json.loads((BEST / "summary.json").read_text()) if (BEST / "summary.json").exists() else {}
+            paired = None
+            if b and best_onnx.exists() and best_sum.get("config_hash") != chash:
+                bb, _ = bench(best_onnx, "bench_best")
+                b2, _ = bench(run_dir / "model.onnx", "bench_again")
+                if bb and b2:
+                    e2e = (b["e2e"]["median_ms"] + b2["e2e"]["median_ms"]) / 2
+                    run_ms = (b["session_run"]["median_ms"] + b2["session_run"]["median_ms"]) / 2
+                    paired = {"best_run": best_sum.get("run_name"),
+                              "cand_e2e_median_ms": round(e2e, 3), "best_e2e_median_ms": bb["e2e"]["median_ms"],
+                              "cand_run_median_ms": round(run_ms, 3), "best_run_median_ms": bb["session_run"]["median_ms"],
+                              "cand_vram_steady_mb": b["vram_steady_mb"], "best_vram_steady_mb": bb["vram_steady_mb"],
+                              "e2e_ratio": round(e2e / bb["e2e"]["median_ms"], 4),
+                              "vram_ratio": round(b["vram_steady_mb"] / bb["vram_steady_mb"], 4),
+                              "cand_repeat_spread_pct": round(100 * abs(b["e2e"]["median_ms"] - b2["e2e"]["median_ms"])
+                                                              / e2e, 2),
+                              "sm_clock_mhz": [b.get("sm_clock_median_mhz"), bb.get("sm_clock_median_mhz"),
+                                               b2.get("sm_clock_median_mhz")],
+                              "note": "same-session comparison (cand, best, cand); use these ratios for KEEP/REVERT"}
+            if not b:
+                fail("bench", "FAILED" if st == "SUCCESS" else st, run_dir / "bench.log")
+            else:
+                summary["bench"] = {"e2e_median_ms": b["e2e"]["median_ms"], "e2e_p90_ms": b["e2e"]["p90_ms"],
+                                    "run_median_ms": b["session_run"]["median_ms"], "run_p90_ms": b["session_run"]["p90_ms"],
+                                    "vram_steady_mb": b["vram_steady_mb"], "vram_peak_mb": b["vram_peak_mb"],
+                                    "onnx_size_mb": b["onnx_size_mb"], "input_size": b["input_size"],
+                                    "input_dtype": b["input_dtype"], "gpu_index": b["gpu_index"], "gpu_name": b["gpu_name"],
+                                    "gpu_shared": b["gpu_shared"], "other_processes": b["other_processes"],
+                                    "gpu_util_before_pct": b["gpu_util_before_pct"],
+                                    "cpu_loadavg_1m_before": b.get("cpu_loadavg_1m_before"),
+                                    "gpu_temp_before_c": b.get("gpu_temp_before_c"),
+                                    "sm_clock_median_mhz": b.get("sm_clock_median_mhz"),
+                                    "bench_json": str(run_dir / "bench.json"), "paired": paired}
+
+    interrupted = None
+    try:
+        stages()
+    except Interrupted as e:
+        interrupted = e.signum
+    for s_ in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):  # finish writing summary + MLflow first
+        signal.signal(s_, signal.SIG_IGN)
+    if interrupted is not None:
+        sname = signal.Signals(interrupted).name
+        stage = CURRENT["stage"]
+        print(f"INTERRUPTED by {sname} during stage '{stage}'", file=sys.stderr, flush=True)
+        if stage == "train" and not summary["train"]:
+            summary["train"] = read_results_csv(run_dir / "train" / "results.csv")
+        summary.update(status="INTERRUPTED", failed_stage=stage,
+                       interrupted={"signal": sname, "stage": stage},
+                       error_tail=f"driver received {sname} during stage '{stage}'; the stage's process group "
+                                  f"was terminated\n" + tail(run_dir / f"{stage}.log", 10))
+
+    el = run_dir / EPOCH_LOG_FILE
+    if el.exists():
+        ep = json.loads(el.read_text())
+        summary["mlflow"]["epoch_log"] = ep
+        summary["mlflow"]["epoch_log_failures"] = ep.get("values_failed", 0)
+        if ep.get("values_failed"):
+            mlflow_problem(f"{ep['values_failed']} per-epoch metric values failed to log "
+                           f"({ep['epochs_failed']} epochs); last error: {ep.get('last_error')}")
 
     if summary["status"] == "RUNNING":
         summary["status"] = "SUCCESS"
@@ -658,21 +893,34 @@ def main():
     summary["passes_floor"] = bool(summary["status"] == "SUCCESS" and v.get("precision", 0) >= FLOOR["precision"]
                                    and v.get("recall", 0) >= FLOOR["recall"])
     summary["timing_s"]["total"] = round(time.time() - t_all, 1)
-    summary["decision_hint"] = decision_hint(summary)
+    summary["decision_hint"] = (decision_hint(summary) if interrupted is None else
+                                {"hint": "RERUN", "why": f"interrupted ({summary['interrupted']['signal']}): no result"})
     write_summary(summary, run_dir)
-    run_id, err = log_mlflow(summary, run_dir, run_dir / "config.yaml", a.hypothesis)
-    summary["mlflow_run_id"] = run_id
-    if err:
-        summary["mlflow_error"] = err
-        print(f"WARNING: MLflow logging failed: {err}", file=sys.stderr)
+    if not run_id:      # creating it at start failed: try once more so the results are not lost
+        run_id, err = mlflow_start(summary, run_dir, run_dir / "config.yaml", a.hypothesis,
+                                   ("smoke_" if smoke else "") + run_name, {**extra_tags, "created_late": "true"})
+        summary["mlflow"]["run_id"] = summary["mlflow_run_id"] = run_id
+        if err:
+            mlflow_problem(f"could not create the MLflow run at the end either: {err}")
+    if run_id:
+        err = mlflow_finish(run_id, summary, run_dir)
+        summary["mlflow"]["terminal_status"] = None if err and "set_terminated" in err else \
+            MLFLOW_TERMINAL.get(summary["status"], "FAILED")
+        if err:
+            mlflow_problem(err)
     write_summary(summary, run_dir)
     print(json.dumps({k: summary[k] for k in ("run_name", "status", "failed_stage", "passes_floor",
                                               "decision_hint", "mlflow_run_id")}, indent=2))
     print(f"val: P {v.get('precision')} R {v.get('recall')} mAP50 {v.get('mAP50')} | "
           f"bench: {summary['bench'].get('e2e_median_ms')} ms, {summary['bench'].get('vram_steady_mb')} MB | "
           f"summary: {run_dir / 'summary.json'}")
+    if not summary["mlflow"]["ok"]:
+        print("WARNING: MLflow problems in this run:\n  - " + "\n  - ".join(summary["mlflow"]["errors"]),
+              file=sys.stderr)
     if summary["error_tail"]:
         print("error_tail:\n" + summary["error_tail"], file=sys.stderr)
+    if interrupted is not None:
+        sys.exit(128 + interrupted)
     sys.exit(0 if summary["status"] == "SUCCESS" else 1)
 
 
