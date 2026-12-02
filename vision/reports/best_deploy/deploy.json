@@ -1,0 +1,42 @@
+{
+  "name": "best_deploy",
+  "source_run": "exp_07_998e4ea1 (yolo11n, trained @640, 120 ep; weights runs/exp/exp_07_998e4ea1/train/weights/best.pt, md5 6e952950100b0f23a2621c40244991fb); no retraining",
+  "deploy_experiment": "D4e_fused_ort (vision/experiments.md, Deployment phase)",
+  "model_file": "model.onnx",
+  "export": {
+    "tool": "vision/scripts/export_deploy.py --weights <best.pt> --imgsz 384 640 --fuse-pre",
+    "opset": 12, "precision": "FP32", "simplified": false, "nms_in_graph": false, "batch": 1, "static": true
+  },
+  "input": {
+    "name": "images_u8", "dtype": "uint8", "shape": [1, 384, 640, 3], "layout": "NHWC, BGR (cv2 order), letterboxed",
+    "in_graph": "Cast float32 -> Transpose NCHW -> Gather BGR->RGB -> Div 255 (feeds the original 'images' [1,3,384,640])"
+  },
+  "preprocess": {
+    "where": "CPU, uint8",
+    "letterbox": "Ultralytics centered letterbox: r = min(384/h, 640/w); new = (round(w*r), round(h*r)); cv2.resize INTER_LINEAR; pad (dh, dw)/2 each side with round(d -/+ 0.1); pad value 114",
+    "for_1920x1080": "r = 1/3 -> 640x360, pad 12 px top + 12 px bottom, 0 left/right",
+    "other_aspect_ratios": "work (letterbox), but the network sees a smaller image for frames narrower than 16:9"
+  },
+  "output": {"name": "output0", "shape": [1, 6, 5040], "format": "cx, cy, w, h (input px), score class 0 Manager_Collar, score class 1 'Manager_ sleeve'"},
+  "postprocess": {
+    "where": "CPU",
+    "pre_nms_conf": 0.001,
+    "pre_nms_conf_note": "any value <= score_threshold (e.g. 0.25) gives identical detections >= 0.4 (D2/D2b); 0.001 kept because it was not measurably slower",
+    "class_selection": "best class per anchor",
+    "nms": "class-aware (torchvision batched_nms)", "nms_iou": 0.7, "max_det": 300,
+    "rescale": "subtract pad, divide by r, clip to the frame",
+    "score_threshold": 0.4
+  },
+  "ort": {
+    "onnxruntime": "onnxruntime-gpu 1.18.0 (CUDA 12 build, cuDNN 8.9 from torch 2.1.2 wheels; collar.infer.preload_cuda_libs)",
+    "execution_provider": "CUDAExecutionProvider",
+    "cuda_provider_options": {"cudnn_conv_use_max_workspace": "0", "enable_cuda_graph": "1"},
+    "cuda_provider_options_note": "cudnn_conv_algo_search stays EXHAUSTIVE (default; HEURISTIC/DEFAULT were 17-19 % slower). cudnn_conv_use_max_workspace=0 removes the ~2.5 GB load-time peak and the 264/392/488 MB steady-VRAM jumps. enable_cuda_graph needs IOBinding with fixed device buffers (runtime.gpu_pre = ort) and static shapes; the graph is captured during the first runs (warm up before serving).",
+    "session_options": "defaults (graph_optimization_level ORT_ENABLE_ALL), log_severity_level 3"
+  },
+  "runtime": {
+    "gpu_pre": "ort",
+    "detail": "letterboxed uint8 image copied with OrtValue.update_inplace into a fixed device OrtValue bound as input; output bound to a fixed device OrtValue, read with .numpy(); sess.run_with_iobinding. One backend instance per thread/stream (the CUDA graph and bound buffers are per session).",
+    "python": "from collar import infer; be = infer.load_deploy('vision/runs/best_deploy', device=0); boxes, scores, labels = be.predict(frame_bgr)  # keep scores >= 0.4"
+  }
+}
