@@ -1,0 +1,30 @@
+{
+  "onnx": "runs/exp/rtm_01_a8e46fbd/model.onnx",
+  "weights": "runs/exp/rtm_01_a8e46fbd/train/weights/best.pth",
+  "input": "images",
+  "shape": [
+    1,
+    3,
+    800,
+    800
+  ],
+  "dtype": "FLOAT",
+  "outputs": [
+    [
+      "output0",
+      [
+        1,
+        6,
+        13125
+      ]
+    ]
+  ],
+  "opset": 12,
+  "size_mb": 38.42,
+  "simplified": false,
+  "nms_in_graph": false,
+  "fused_pre": false,
+  "backend": "mmdet-rtmdet",
+  "license_code": "Apache-2.0 (mmdetection 3.3.0, mmcv 2.1.0, mmengine 0.10.7)",
+  "license_weights": "Apache-2.0 (OpenMMLab RTMDet COCO checkpoints, released with MMDetection)"
+}

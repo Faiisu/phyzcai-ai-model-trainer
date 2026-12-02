@@ -21,3 +21,4 @@ mlartifacts/
 # vision model packages: binaries stay local, metadata is tracked
 vision/models/**/*.onnx
 vision/models/**/*.pt
+vision/models/**/*.pth

@@ -1,0 +1,64 @@
+{
+  "name": "subway-supervisor-collar v0.2 rtm01",
+  "source_run": "rtm_01_a8e46fbd (rtmdet_s @800x800, 100 epochs, best epoch 86, EMA weights); no deploy tuning yet",
+  "model_file": "model.onnx",
+  "license": {
+    "code": "Apache-2.0 (mmdetection 3.3.0, mmcv 2.1.0, mmengine 0.10.7)",
+    "weights": "Apache-2.0 (OpenMMLab RTMDet COCO checkpoints, released with MMDetection)",
+    "this_model": "Apache-2.0"
+  },
+  "export": {
+    "tool": "vision/collar/mmdet_backend.py export_onnx(hw=(800,800), fuse_pre=False)",
+    "opset": 12,
+    "precision": "FP32",
+    "nms_in_graph": false,
+    "batch": 1,
+    "static": true
+  },
+  "input": {
+    "name": "images",
+    "dtype": "float32",
+    "shape": [
+      1,
+      3,
+      800,
+      800
+    ],
+    "layout": "NCHW, RGB, 0..1, letterboxed",
+    "in_graph": "RTMDet BGR mean/std normalisation (mean 103.53,116.28,123.675 std 57.375,57.12,58.395) and box decoding from priors"
+  },
+  "preprocess": {
+    "where": "CPU",
+    "letterbox": "Ultralytics centered letterbox: r = min(800/h, 800/w); cv2.resize INTER_LINEAR; pad value 114; BGR->RGB, /255, HWC->CHW",
+    "for_1920x1080": "r = 0.4167 -> 800x450, pad 175 px top + 175 px bottom"
+  },
+  "output": {
+    "name": "output0",
+    "shape": [
+      1,
+      6,
+      13125
+    ],
+    "format": "cx, cy, w, h (input px), sigmoid score class 0 Manager_Collar, class 1 'Manager_ sleeve'"
+  },
+  "postprocess": {
+    "where": "CPU",
+    "pre_nms_conf": 0.25,
+    "pre_nms_conf_note": "RTMDet scores almost every anchor >= 0.001, so NMS at 0.001 costs ~78 ms; any value <= 0.4 gives identical detections >= 0.4",
+    "class_selection": "best class per anchor",
+    "nms": "class-aware (torchvision batched_nms)",
+    "nms_iou": 0.7,
+    "max_det": 300,
+    "rescale": "subtract pad, divide by r, clip to the frame",
+    "score_threshold": 0.4
+  },
+  "ort": {
+    "onnxruntime": "onnxruntime-gpu 1.18.0 CUDA EP",
+    "execution_provider": "CUDAExecutionProvider",
+    "cuda_provider_options": {}
+  },
+  "runtime": {
+    "gpu_pre": "off",
+    "python": "from collar import infer; be = infer.load_deploy('<this dir>', device=0); boxes, scores, labels = be.predict(frame_bgr)  # keep scores >= 0.4"
+  }
+}
