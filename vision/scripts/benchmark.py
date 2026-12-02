@@ -45,6 +45,11 @@ def _args():
     ap.add_argument("--iters", type=int, default=200)
     ap.add_argument("--sample-ms", type=float, default=10.0, help="NVML sampling period")
     ap.add_argument("--out", help="write the JSON result here too")
+    # deployment options (same flags as eval.py; defaults = training-loop setup)
+    ap.add_argument("--conf", type=float, default=0.001, help="YOLO pre-NMS confidence")
+    ap.add_argument("--cuda-opt", action="append", default=[], metavar="KEY=VALUE",
+                    help="extra ORT CUDA EP provider option (repeatable)")
+    ap.add_argument("--gpu-pre", default="off", choices=["off", "resize_cpu", "full"])
     return ap.parse_args()
 
 
@@ -162,18 +167,24 @@ def main():
     sampler = ProcMemSampler(h, me, A.sample_ms / 1000)
     with sampler:
         t_load = time.perf_counter()
-        backend = infer.make_backend(model, "yolo", None, "bench", device=0)
+        backend = infer.make_backend(model, "yolo", None, "bench", device=0, **infer.deploy_kwargs(A))
         load_ms = (time.perf_counter() - t_load) * 1000
         desc = backend.describe()
         if desc["providers"][0] != "CUDAExecutionProvider":
             die(f"not on CUDA: {desc['providers']}")
         sess, in_name = backend.sess, backend.in_name
 
+        gpu_pre = desc.get("gpu_pre", "off") != "off"
         for i in range(A.warmup):
             backend.predict(imgs[i % n_img])
-        xs = [backend._prep(im)[0] for im in imgs[: min(n_img, 50)]]
+        if gpu_pre:      # input already sits in the bound device buffer: time run_with_iobinding + D2H
+            xs = [None]
+            run_once = lambda _x: backend.run_only()           # noqa: E731
+        else:
+            xs = [backend._prep(im)[0] for im in imgs[: min(n_img, 50)]]
+            run_once = lambda x: sess.run(None, {in_name: x})  # noqa: E731
         for i in range(A.warmup):
-            sess.run(None, {in_name: xs[i % len(xs)]})
+            run_once(xs[i % len(xs)])
         time.sleep(3 * A.sample_ms / 1000)
         warm_peak_proc, warm_peak_dev = sampler.peak_proc, sampler.peak_dev
         sampler.reset()
@@ -188,7 +199,7 @@ def main():
         for i in range(A.iters):
             x = xs[i % len(xs)]
             t0 = time.perf_counter()
-            sess.run(None, {in_name: x})
+            run_once(x)
             run.append((time.perf_counter() - t0) * 1000)
         peak_proc_steady = sampler.sample()
         sm_timed = list(sampler.sm_mhz)
@@ -208,8 +219,12 @@ def main():
         "n_distinct_images": n_img,
         "images": "frozen GT set (decode excluded)",
         "session_load_ms": round(load_ms, 1),
+        "deploy": {"pre_nms_conf": desc.get("pre_nms_conf"), "cuda_opts": desc.get("cuda_opts", {}),
+                   "gpu_pre": desc.get("gpu_pre", "off")},
         "e2e": _stats(e2e) | {"what": "YoloOnnx.predict: letterbox+to-tensor, session.run, NMS + rescale"},
-        "session_run": _stats(run) | {"what": "session.run only on prebuilt input (incl. H2D/D2H copies)"},
+        "session_run": _stats(run) | {"what": "session.run only on prebuilt input (incl. H2D/D2H copies)"
+                                      if not gpu_pre else
+                                      "run_with_iobinding on the bound device input + D2H of the output"},
         "vram_steady_mb": round(sampler.peak_proc / 2**20, 1),
         "vram_peak_mb": round(max(warm_peak_proc, sampler.peak_proc) / 2**20, 1),
         "vram_end_mb": round(peak_proc_steady / 2**20, 1),

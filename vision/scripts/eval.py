@@ -2,7 +2,7 @@
 
   .venv-vision/bin/python vision/scripts/eval.py --model <onnx|nam> [--kind auto|rtmdet|yolo] \
       [--preprocess letterbox|stretch] --set gt|val [--split split_v1] --name <name> [--gpu 0] \
-      [--viz 3] [--out DIR]
+      [--viz 3] [--out DIR] [--conf 0.001] [--cuda-opt KEY=VALUE ...] [--gpu-pre off|resize_cpu|full]
   .venv-vision/bin/python vision/scripts/eval.py --summarize      # -> runs/baselines/baselines.md
 
 --set gt  = FROZEN GT set (report only). --set val = the `val` part of splits/<split>.json
@@ -286,6 +286,7 @@ def main():
     ap.add_argument("--viz", type=int, default=0, help="render K GT images with GT+preds into viz/")
     ap.add_argument("--max-crops", type=int, default=100)
     ap.add_argument("--summarize", action="store_true", help="only rebuild runs/baselines/baselines.md")
+    infer.add_deploy_args(ap)
     a = ap.parse_args()
     if a.summarize:
         return summarize()
@@ -294,7 +295,7 @@ def main():
 
     samples, gts = load_set(a.set, a.split)
     try:
-        backend = infer.make_backend(Path(a.model), a.kind, a.preprocess, a.name, a.gpu)
+        backend = infer.make_backend(Path(a.model), a.kind, a.preprocess, a.name, a.gpu, **infer.deploy_kwargs(a))
     except (ValueError, FileNotFoundError, RuntimeError) as e:
         die(str(e))
     desc = backend.describe()
