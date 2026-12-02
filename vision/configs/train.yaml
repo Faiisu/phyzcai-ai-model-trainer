@@ -2,7 +2,7 @@
 # Every value must be in vision/configs/search_space.yaml (`search`). Change at most 1-2 values per run.
 model: yolo11n
 imgsz: 640
-epochs: 60
+epochs: 120
 batch: 8
 lr0: 0.002
 mosaic: 0.5
