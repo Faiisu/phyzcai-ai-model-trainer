@@ -90,3 +90,14 @@ session; compare within this table.
 Notes: the exp_11 rect build gains 2 val TP over its square 640x640 export (68/6 -> 70/5): the 16:9 rect input changes the
 letterbox, i.e. a real but small (2-box) difference within val noise. exp_10's rect build reproduces its square export
 exactly on val (70/3) and GT. exp_10 deploy is 2.6x faster than exp_10 as trained, steady VRAM -55 %, peak -96 %.
+
+## RTMDet loop (Apache-2.0, THE LICENSE RULE; started 2026-12-02)
+
+Backend `collar/mmdet_backend.py` (MMDetection 3.3 RTMDet from OpenMMLab COCO checkpoints), config
+`configs/train_rtmdet.yaml`, whitelist `configs/search_space_rtmdet.yaml`, best `runs/best_rtmdet`.
+License: code Apache-2.0 (mmdetection 3.3.0 / mmcv 2.1.0 / mmengine 0.10.7, https://github.com/open-mmlab/mmdetection),
+weights Apache-2.0 (OpenMMLab RTMDet COCO checkpoints released with MMDetection; sha256 prefix = filename suffix verified).
+Yardstick only (AGPL, not a reference for decisions): best_deploy = exp_07, val P/R 0.932/0.829.
+
+| Run # | Run Name | Hypothesis / Change | model | imgsz | val P@0.4 | val R@0.4 | val F1 | val mAP50 | latency ms (e2e median) | VRAM MB | GT R@0.4 (report only) | Decision |
+| :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |

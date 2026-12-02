@@ -80,6 +80,9 @@ EPOCH_METRICS = {
     "metrics/mAP50(B)": "epoch_val_mAP50", "metrics/mAP50-95(B)": "epoch_val_mAP50_95",
 }
 MLFLOW_TERMINAL = {"SUCCESS": "FINISHED", "INTERRUPTED": "KILLED"}   # anything else -> FAILED
+# Backend (search space `fixed.backend`): "ultralytics" (AGPL-3.0: banned for new training by THE LICENSE RULE,
+# kept to reproduce exp_01..exp_11) or "mmdet" (RTMDet, Apache-2.0). Set in main() from the search space.
+BACKEND = {"name": "ultralytics", "weights_file": "best.pt", "run_prefix": "exp"}
 # a dead MLflow server must not stall training for minutes per call (mlflow default: 7 retries, 120 s)
 os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
 os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "15")
@@ -281,6 +284,11 @@ def _quiet_ultralytics():
 
 
 def worker_train(rt: dict):
+    if rt["fixed"].get("backend") == "mmdet":
+        from collar import mmdet_backend
+        idf = Path(rt["run_dir"]) / MLFLOW_ID_FILE
+        rid = idf.read_text().strip() if idf.exists() and idf.read_text().strip() else None
+        return mmdet_backend.train(rt, rid, EPOCH_LOG_FILE)
     _quiet_ultralytics()
     from ultralytics import YOLO
     c, f = rt["config"], rt["fixed"]
@@ -350,6 +358,16 @@ def _epoch_logger(run_dir: Path):
 
 
 def worker_export(rt: dict):
+    if rt["fixed"].get("backend") == "mmdet":
+        from collar import mmdet_backend
+        c, f, rd = rt["config"], rt["fixed"], Path(rt["run_dir"])
+        if c.get("export_half"):
+            raise SystemExit("export_half is not supported by the mmdet backend")
+        info = mmdet_backend.export_onnx(rd / "train" / "config.py", rd / "train" / "weights" / "best.pth",
+                                         rd / "model.onnx", (int(c["imgsz"]), int(c["imgsz"])), int(f["onnx_opset"]))
+        (rd / "export.json").write_text(json.dumps(info, indent=2))
+        print("export:", json.dumps(info), flush=True)
+        return
     _quiet_ultralytics()
     import onnx
     from ultralytics import YOLO
@@ -393,6 +411,13 @@ def read_results_csv(p: Path) -> dict:
             "ul_val_P": fl(best, "metrics/precision(B)"), "ul_val_R": fl(best, "metrics/recall(B)"),
             "final_train_box_loss": fl(rows[-1], "train/box_loss"),
             "final_val_box_loss": fl(rows[-1], "val/box_loss")}
+
+
+def read_train_results(run_dir: Path) -> dict:
+    if BACKEND["name"] == "mmdet":
+        from collar import mmdet_backend
+        return mmdet_backend.read_epochs_csv(run_dir / "train" / "epochs.csv")
+    return read_results_csv(run_dir / "train" / "results.csv")
 
 
 def eval_block(d: Path) -> dict:
@@ -505,7 +530,7 @@ def mlflow_start(summary: dict, run_dir: Path, cfg_path: Path, hypothesis: str, 
         name = os.environ.get("MLFLOW_EXPERIMENT_NAME", "collar-autotrain")
         exp = c.get_experiment_by_name(name)
         exp_id = exp.experiment_id if exp else c.create_experiment(name)
-        tags = {"status": "RUNNING", "hypothesis": hypothesis[:5000], "track": "vision-yolo",
+        tags = {"status": "RUNNING", "hypothesis": hypothesis[:5000], "track": "vision-" + BACKEND["name"],
                 "config_hash": summary["config_hash"], "train_hash": summary["train_hash"],
                 "gt_rule": "GT metrics are report-only; never used for KEEP/REVERT", **extra_tags}
         run = c.create_run(exp_id, run_name=mlflow_name, tags=tags)
@@ -515,7 +540,8 @@ def mlflow_start(summary: dict, run_dir: Path, cfg_path: Path, hypothesis: str, 
         params = dict(summary["config"])
         params.update({f"fixed_{k}": v for k, v in summary["fixed"].items()})
         params.update(config_hash=summary["config_hash"], run_name=summary["run_name"],
-                      weights=Path(summary["paths"]["weights_init"]).name)
+                      weights=Path(summary["paths"]["weights_init"]).name, backend=BACKEND["name"],
+                      **(summary.get("licenses") or {}))
         c.log_batch(rid, params=[Param(k, str(v)[:250]) for k, v in params.items()])
         c.log_artifact(rid, str(cfg_path), artifact_path="config")
         c.log_artifact(rid, str(SEARCH_SPACE), artifact_path="config")
@@ -529,8 +555,10 @@ def mlflow_log_history(run_id: str, results_csv: Path) -> tuple[int, str]:
     try:
         from mlflow.entities import Metric
         rows = [{k.strip(): v for k, v in r.items()} for r in csv.DictReader(open(results_csv))]
-        ms = [Metric(epoch_metric_name(k), float(v), 0, int(float(r["epoch"])))
-              for r in rows for k, v in r.items() if epoch_metric_name(k) and v not in ("", None)]
+        name = (lambda k: k if k.startswith("epoch_") else None) if results_csv.name == "epochs.csv" \
+            else epoch_metric_name
+        ms = [Metric(name(k), float(v), 0, int(float(r["epoch"])))
+              for r in rows for k, v in r.items() if name(k) and v not in ("", None)]
         c = _client()
         for i in range(0, len(ms), 1000):
             c.log_batch(run_id, metrics=ms[i:i + 1000])
@@ -558,7 +586,7 @@ def mlflow_finish(run_id: str, summary: dict, run_dir: Path) -> str:
                 if f.exists():
                     c.log_artifact(run_id, str(f), artifact_path=sub)
         for f in ("bench.json", "bench_best.json", "bench_again.json", "export.json", "train/results.csv",
-                  "train/args.yaml", "train/results.png"):
+                  "train/args.yaml", "train/results.png", "train/epochs.csv", "train/config.py"):
             if (run_dir / f).exists():
                 c.log_artifact(run_id, str(run_dir / f), artifact_path="run")
         for f in sorted(run_dir.glob("*.log")):
@@ -585,13 +613,18 @@ def write_summary(summary: dict, run_dir: Path | None, last: bool = True):
 
 
 def main():
-    global EXP_ROOT, LAST          # rebound by --smoke-epochs only
+    global EXP_ROOT, LAST, BEST, SEARCH_SPACE   # rebound by --search-space / --smoke-epochs
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default="vision/configs/train.yaml")
     ap.add_argument("--hypothesis", default="")
+    ap.add_argument("--search-space", default=str(SEARCH_SPACE),
+                    help="whitelist + fixed settings (selects the backend); vision/configs/search_space_rtmdet.yaml "
+                         "for the RTMDet (Apache-2.0) loop")
     ap.add_argument("--force", action="store_true", help="train even if this exact config already succeeded")
     ap.add_argument("--device", type=int, help="physical GPU for train/export/eval (default: search_space fixed.device)")
     ap.add_argument("--timeout", type=int, help="training timeout in seconds (default: fixed.train_timeout_s)")
+    ap.add_argument("--allow-agpl", action="store_true",
+                    help="allow the AGPL-3.0 Ultralytics backend (only to reproduce the old prototype runs)")
     ap.add_argument("--worker", choices=["train", "export"], help=argparse.SUPPRESS)
     ap.add_argument("--run-dir", help=argparse.SUPPRESS)
     ap.add_argument("--reuse-train", help="run dir whose train/weights/best.pt to reuse (training config must match)")
@@ -606,8 +639,22 @@ def main():
         return {"train": worker_train, "export": worker_export}[a.worker](rt)
 
     cfg_path = resolve(a.config)
+    SEARCH_SPACE = resolve(a.search_space)
     space = yaml.safe_load(SEARCH_SPACE.read_text())
     fixed = dict(space["fixed"])
+    BACKEND["name"] = fixed.get("backend", "ultralytics")
+    if BACKEND["name"] == "mmdet":
+        BACKEND.update(weights_file="best.pth", run_prefix=fixed["run_prefix"])
+        BEST = V / fixed["best_dir"]
+        LAST = V / "runs" / f"last_{fixed['run_prefix']}_summary.json"
+    elif BACKEND["name"] != "ultralytics":
+        print(f"unknown backend {BACKEND['name']}", file=sys.stderr)
+        sys.exit(2)
+    elif not a.allow_agpl and not a.worker:
+        print("REFUSED: the Ultralytics backend is AGPL-3.0 and THE LICENSE RULE (vision/AGENT_INSTRUCTIONS.md) "
+              "bans it for new training. Use --search-space vision/configs/search_space_rtmdet.yaml. "
+              "--allow-agpl only reproduces the old AGPL prototype runs.", file=sys.stderr)
+        sys.exit(2)
     if a.device is not None:
         fixed["device"] = a.device
     if a.timeout:
@@ -643,7 +690,12 @@ def main():
         sys.exit(3)
 
     data_yaml = V / fixed["data"]
-    if not data_yaml.exists():
+    coco = None
+    if BACKEND["name"] == "mmdet":
+        from collar import data as cdata
+        coco = {k: str(v) for k, v in cdata.write_coco_files(fixed["split"]).items()}
+        data_yaml = Path(coco["train"])
+    elif not data_yaml.exists():
         print(f"{data_yaml} missing: rebuilding with make_yolo_dataset.py", flush=True)
         subprocess.run([PY, str(SCRIPTS / "make_yolo_dataset.py"), "--split", fixed["split"]], check=True)
     split_json = paths.SPLITS / f"{fixed['split']}.json"
@@ -656,7 +708,7 @@ def main():
     thash = hashlib.sha1(json.dumps(train_src, sort_keys=True).encode()).hexdigest()[:8]
 
     EXP_ROOT.mkdir(parents=True, exist_ok=True)
-    existing = sorted(d for d in EXP_ROOT.iterdir() if d.is_dir() and re.fullmatch(r"exp_\d+_[0-9a-f]{8}", d.name))
+    existing = sorted(d for d in EXP_ROOT.iterdir() if d.is_dir() and re.fullmatch(BACKEND["run_prefix"] + r"_\d+_[0-9a-f]{8}", d.name))
     if not a.force and not smoke:
         for d in existing:
             if d.name.endswith("_" + chash) and (d / "summary.json").exists():
@@ -673,25 +725,32 @@ def main():
         rt0 = json.loads((src / "runtime.json").read_text())
         mism = [k for k in train_src["config"] if rt0["config"].get(k) != cfg[k]]
         mism += [f"fixed.{k}" for k in train_src["fixed"] if rt0["fixed"].get(k) != fixed[k]]
-        if mism or not (src / "train" / "weights" / "best.pt").exists():
+        if mism or not (src / "train" / "weights" / BACKEND["weights_file"]).exists():
             print(f"ERROR: --reuse-train {src}: training config differs ({mism}) or best.pt missing", file=sys.stderr)
             sys.exit(2)
         reuse = src
     elif not a.force and not smoke:
         for d in reversed(existing):
             sj = d / "summary.json"
-            if sj.exists() and (d / "train" / "weights" / "best.pt").exists():
+            if sj.exists() and (d / "train" / "weights" / BACKEND["weights_file"]).exists():
                 s0 = json.loads(sj.read_text())
                 if s0.get("status") == "SUCCESS" and s0.get("train_hash") == thash:
                     reuse = d
                     break
     nn = 1 + max([int(d.name.split("_")[1]) for d in existing if d.name.split("_")[1].isdigit()] or [0])
-    run_name = f"exp_{nn:02d}_{chash}"
+    run_name = f"{BACKEND['run_prefix']}_{nn:02d}_{chash}"
     run_dir = EXP_ROOT / run_name
     run_dir.mkdir(parents=True)
     shutil.copy(cfg_path, run_dir / "config.yaml")
-    weights = V / fixed["weights_dir"] / f"{cfg['model']}.pt"
-    rt = {"config": cfg, "fixed": fixed, "data": str(data_yaml), "weights": str(weights), "run_dir": str(run_dir)}
+    licenses = None
+    if BACKEND["name"] == "mmdet":
+        from collar import mmdet_backend
+        weights = mmdet_backend.weights_path(cfg["model"])
+        licenses = dict(mmdet_backend.LICENSES)
+    else:
+        weights = V / fixed["weights_dir"] / f"{cfg['model']}.pt"
+    rt = {"config": cfg, "fixed": fixed, "data": str(data_yaml), "weights": str(weights), "run_dir": str(run_dir),
+          "coco": coco}
     (run_dir / "runtime.json").write_text(json.dumps(rt, indent=2))
 
     gpu = int(fixed["device"])
@@ -703,7 +762,8 @@ def main():
                "gpu_before": gpu_snapshot(),
                "paths": {"run_dir": str(run_dir), "config": str(cfg_path), "weights_init": str(weights),
                          "data": str(data_yaml)},
-               "error_tail": "", "created": time.strftime("%Y-%m-%dT%H:%M:%S"),
+               "error_tail": "", "created": time.strftime("%Y-%m-%dT%H:%M:%S"), "backend": BACKEND["name"],
+               "licenses": licenses,
                "mlflow": {"run_id": None, "ok": True, "errors": [], "epoch_log_failures": 0}}
     if smoke:
         summary["smoke"] = {"epochs": cfg["epochs"], "note": "debug run (--smoke-epochs), not a loop experiment"}
@@ -745,9 +805,14 @@ def main():
         # 0. COCO weights (only yolo11{n,s,m}.pt, downloaded into cache/weights when missing)
         if not weights.exists():
             log = run_dir / "weights.log"
-            st, _, _ = run_stage("weights", [PY, "-c", "import sys; from ultralytics.utils.downloads import "
-                                             "attempt_download_asset as d; print(d(sys.argv[1]))", str(weights)],
-                                 log, {**os.environ, "YOLO_AUTOINSTALL": "False"}, 900)
+            if BACKEND["name"] == "mmdet":
+                from collar import mmdet_backend
+                cmd = [PY, "-c", "import sys, urllib.request as u; u.urlretrieve(sys.argv[1], sys.argv[2]); "
+                       "print(sys.argv[2])", mmdet_backend.weights_url(cfg["model"]), str(weights)]
+            else:
+                cmd = [PY, "-c", "import sys; from ultralytics.utils.downloads import "
+                       "attempt_download_asset as d; print(d(sys.argv[1]))", str(weights)]
+            st, _, _ = run_stage("weights", cmd, log, {**os.environ, "YOLO_AUTOINSTALL": "False"}, 900)
             if st != "SUCCESS" or not weights.exists():
                 fail("weights", "FAILED", log)
 
@@ -755,14 +820,15 @@ def main():
         if summary["status"] == "RUNNING" and reuse:
             shutil.copytree(reuse / "train", run_dir / "train")
             s0 = json.loads((reuse / "summary.json").read_text()) if (reuse / "summary.json").exists() else {}
-            summary["train"] = {**(s0.get("train") or read_results_csv(run_dir / "train" / "results.csv")),
+            summary["train"] = {**(s0.get("train") or read_train_results(run_dir)),
                                 "reused_from": str(reuse)}
             summary["timing_s"]["train"] = 0.0
             summary["timing_s"]["train_original"] = (s0.get("timing_s") or {}).get("train")
-            summary["paths"]["best_pt"] = str(run_dir / "train" / "weights" / "best.pt")
+            summary["paths"]["best_pt"] = str(run_dir / "train" / "weights" / BACKEND["weights_file"])
             print(f"[train] REUSED from {reuse} (identical training config)", flush=True)
-            if run_id and (run_dir / "train" / "results.csv").exists():   # epoch curves of the reused training
-                n, err = mlflow_log_history(run_id, run_dir / "train" / "results.csv")
+            hist = run_dir / "train" / ("epochs.csv" if BACKEND["name"] == "mmdet" else "results.csv")
+            if run_id and hist.exists():   # epoch curves of the reused training
+                n, err = mlflow_log_history(run_id, hist)
                 summary["mlflow"]["epoch_values_backfilled"] = n
                 if err:
                     mlflow_problem(f"epoch history back-fill: {err}")
@@ -776,14 +842,14 @@ def main():
             summary["timing_s"]["train"] = secs
             summary["train"] = {"peak_proc_vram_mb": round(mon.peak_proc_mb), "peak_device_vram_mb": round(mon.peak_dev_mb),
                                 "peak_temp_c": mon.peak_temp_c, "return_code": rc,
-                                **read_results_csv(run_dir / "train" / "results.csv")}
-            best_pt = run_dir / "train" / "weights" / "best.pt"
+                                **read_train_results(run_dir)}
+            best_pt = run_dir / "train" / "weights" / BACKEND["weights_file"]
             summary["paths"]["best_pt"] = str(best_pt)
             if st != "SUCCESS":
                 fail("train", st, log)
             elif not best_pt.exists():
                 fail("train", "FAILED", log)
-                summary["error_tail"] += "\n(best.pt missing after training)"
+                summary["error_tail"] += f"\n({BACKEND['weights_file']} missing after training)"
 
         # 2. export
         if summary["status"] == "RUNNING":
@@ -872,7 +938,7 @@ def main():
         stage = CURRENT["stage"]
         print(f"INTERRUPTED by {sname} during stage '{stage}'", file=sys.stderr, flush=True)
         if stage == "train" and not summary["train"]:
-            summary["train"] = read_results_csv(run_dir / "train" / "results.csv")
+            summary["train"] = read_train_results(run_dir)
         summary.update(status="INTERRUPTED", failed_stage=stage,
                        interrupted={"signal": sname, "stage": stage},
                        error_tail=f"driver received {sname} during stage '{stage}'; the stage's process group "

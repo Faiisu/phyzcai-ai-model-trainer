@@ -48,6 +48,39 @@ inference VRAM (MB) — **while accuracy stays acceptable**:
 >   prototype**: keep them labelled as such, do not ship them commercially, and do not fine-tune from them
 >   or distil from them into a release model.
 
+## CURRENT LOOP: RTMDet (MMDetection, Apache-2.0) — read this before the generic procedure below
+The procedure, objective, floor, GT rule and KEEP/REVERT rule below are unchanged. What differs:
+
+| | RTMDet loop (current) | old Ultralytics loop (AGPL, closed) |
+| :--- | :--- | :--- |
+| config you edit | `vision/configs/train_rtmdet.yaml` | `vision/configs/train.yaml` |
+| whitelist | `vision/configs/search_space_rtmdet.yaml` | `vision/configs/search_space.yaml` |
+| run names | `runs/exp/rtm_NN_<hash>` | `runs/exp/exp_NN_<hash>` |
+| current best | `runs/best_rtmdet/` (KEEP copies the run here) | `runs/best/` (reference only) |
+| last summary | `runs/last_rtm_summary.json` | `runs/last_run_summary.json` |
+| weights | `train/weights/best.pth` (EMA weights, best val COCO mAP50-95) | `train/weights/best.pt` |
+
+```bash
+.venv-vision/bin/python vision/scripts/run_experiment.py --config vision/configs/train_rtmdet.yaml \
+    --search-space vision/configs/search_space_rtmdet.yaml --hypothesis "<short hypothesis>"
+```
+- Backend: `vision/collar/mmdet_backend.py` builds the MMDetection config from the RTMDet base config
+  (tiny / s, SyncBN -> BN, 2 classes, COCO checkpoint as `load_from`, mosaic + mixup stage 1, plain stage 2,
+  AdamW + warmup + cosine, EMA, early stopping on val mAP50-95, AMP) and logs `epoch_*` to MLflow live.
+- Export: the RTMDet normalisation and box decoding are inside the ONNX, which has the YOLO I/O contract
+  (`images` RGB 0..1 -> `output0` [1,4+nc,N]), so eval.py / benchmark.py / `collar.infer.YoloOnnx` and the
+  deployment recipe (rect input, fused uint8 preprocessing, CUDA graph, cuDNN workspace cap) apply unchanged.
+  Parity checked: ONNX vs MMDetection on identical inputs, same detections, boxes within 0.3 px.
+- The Ultralytics backend now refuses to run without `--allow-agpl` (reproductions of the old runs only).
+- First run of this loop = its baseline (no `runs/best_rtmdet` yet -> KEEP if it passes the floor).
+  The old AGPL best (exp_07 / best_deploy) is a yardstick for the final report, never a KEEP reference.
+- On KEEP: `rm -rf vision/runs/best_rtmdet && cp -r vision/runs/exp/<run> vision/runs/best_rtmdet`, log the row
+  in `vision/experiments.md` (section "RTMDet loop"), commit `vision/configs/train_rtmdet.yaml` + `experiments.md`.
+  On REVERT: log the row, `git checkout -- vision/configs/train_rtmdet.yaml`.
+- Budget and stop conditions as below (8 runs after the baseline, or 3 consecutive runs without a KEEP).
+- Cost levers for RTMDet: `imgsz` (biggest), `model` (tiny < s). Accuracy levers (no cost change):
+  `epochs`, `lr0`, `mixup`, `resize_ratio` (narrower = objects stay closer to deploy size), `stage2_epochs`.
+
 ## Workspace Layout (all under `vision/`)
 - `configs/train.yaml` — The ONLY file you edit between runs.
 - `configs/search_space.yaml` — Whitelist of values per key + fixed settings. **Do not edit.** Configs
