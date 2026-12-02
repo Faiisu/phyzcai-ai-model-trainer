@@ -3,7 +3,7 @@
 A separate track inside auto-finetune for training and evaluating an object detector
 for "manager collar" in store-camera frames (RTMDet / mmdet 3.x, deployed as an mmdeploy
 ONNX `.nam` package). It has its own venv (`.venv-vision`), env file (`vision/.env`) and
-MLflow store (`vision/mlruns`). It shares nothing with the LLM pipeline at the repo root;
+MLflow: shares the LLM track's MLflow server/UI/MCP (experiment `collar-autotrain`); otherwise it shares nothing with the LLM pipeline at the repo root;
 do not use the LLM `.venv`, `.env`, `mlruns` or `outputs` from here.
 
 Merged on 2026-12-02 from the old standalone project `/mnt/data/workspaces/collar-autotrain`
@@ -24,7 +24,7 @@ vision/
   data/                  (gitignored) collar_labelled_data (806 imgs), collar_ground_truth (200 imgs)
   baselines/             (gitignored) the two production .nam packages + unzipped dirs
   runs/                  (gitignored) training outputs; runs/_derived = generated COCO jsons
-  mlruns/                (gitignored) MLflow sqlite store: mlruns/mlflow.db
+  mlruns/                (gitignored, unused) runs are logged to the shared MLflow server instead
   cache/                 (gitignored) uv, torch, hf caches and tmp
 ```
 
@@ -41,7 +41,7 @@ mmengine 0.10.7, mmdet 3.3.0, mmdeploy 1.3.1, onnxruntime-gpu 1.18.1, mlflow 2.2
 `import collar.paths` (done by `collar.data` too) loads `vision/.env` with
 `os.environ.setdefault`, so variables already set in the shell win. `${VISION_ROOT}` in
 `.env` expands to the absolute `vision/` directory, so the tree can be moved freely.
-MLflow: `MLFLOW_TRACKING_URI=sqlite:///<abs>/vision/mlruns/mlflow.db`, experiment `collar-autotrain`.
+MLflow: same as the LLM track. Start the UI with `./scripts/start_mlflow_ui.sh` (port 5000) and open the `collar-autotrain` experiment; agents use `./scripts/start_mlflow_mcp.sh`. Vision code logs over HTTP (`MLFLOW_TRACKING_URI=http://127.0.0.1:5000`), so the UI server must be running during training.
 
 ## Import convention
 
