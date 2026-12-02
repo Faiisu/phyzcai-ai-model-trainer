@@ -1,11 +1,14 @@
-"""Evaluate a collar detector (ONNX or .nam) on the frozen GT set.
+"""Evaluate a collar detector (ONNX or .nam) on the frozen GT set or on a split's val part.
 
   .venv-vision/bin/python vision/scripts/eval.py --model <onnx|nam> [--kind auto|rtmdet|yolo] \
-      [--preprocess letterbox|stretch] --set gt --name <name> [--gpu 0] [--viz 3]
+      [--preprocess letterbox|stretch] --set gt|val [--split split_v1] --name <name> [--gpu 0] \
+      [--viz 3] [--out DIR]
   .venv-vision/bin/python vision/scripts/eval.py --summarize      # -> runs/baselines/baselines.md
 
-Writes vision/runs/baselines/<name>/: metrics.json, predictions.json, errors/{fn,fp}/*.jpg +
-errors/index.csv, and (with --viz K) viz/*.jpg with GT green + preds>=0.4 red.
+--set gt  = FROZEN GT set (report only). --set val = the `val` part of splits/<split>.json
+(collar_labelled_data), the set to use for model selection.
+Writes vision/runs/baselines/<name>/ (or --out DIR): metrics.json, predictions.json,
+errors/{fn,fp}/*.jpg + errors/index.csv, and (with --viz K) viz/*.jpg with GT green + preds>=0.4 red.
 Exits non-zero on missing/unreadable images, image size mismatch, or zero predictions.
 """
 from __future__ import annotations
@@ -25,7 +28,7 @@ import cv2                                                     # noqa: E402
 import numpy as np                                             # noqa: E402
 
 OUT_ROOT = paths.RUNS / "baselines"
-EXPECTED = {"gt": (200, 156)}
+EXPECTED = {"gt": (200, 156), ("val", "split_v1"): (120, 82)}
 GREEN, RED = (0, 200, 0), (0, 0, 255)
 
 
@@ -34,14 +37,22 @@ def die(msg: str):
     sys.exit(2)
 
 
-def load_set(name: str):
-    if name != "gt":
-        die(f"unknown --set {name} (only 'gt' is supported)")
-    samples = data.load(paths.GT)
-    gts = coco_boxes(paths.GT, samples)
+def load_set(name: str, split: str = "split_v1"):
+    if name == "gt":
+        samples = data.load(paths.GT)
+        gts = coco_boxes(paths.GT, samples)
+        key = "gt"
+    elif name == "val":
+        samples = data.eval_set("val", split)              # val part of splits/<split>.json
+        if not samples:
+            die(f"split {split} has an empty val set")
+        gts = coco_boxes(paths.LABELLED, samples)
+        key = ("val", split)
+    else:
+        die(f"unknown --set {name} (use gt or val)")
     n_img, n_box = len(samples), sum(int((g[:, 4] == paths.COLLAR).sum()) for g in gts)
-    if (n_img, n_box) != EXPECTED[name]:
-        die(f"GT set has {n_img} images / {n_box} collar boxes, expected {EXPECTED[name]}")
+    if key in EXPECTED and (n_img, n_box) != EXPECTED[key]:
+        die(f"{name} set has {n_img} images / {n_box} collar boxes, expected {EXPECTED[key]}")
     return samples, gts
 
 
@@ -215,8 +226,9 @@ def summarize(root: Path = OUT_ROOT):
          "class-0 predictions. Deploy threshold 0.4. ms/img = preprocess+ONNX+postprocess, batch 1, image "
          "decode excluded, onnxruntime providers: "
          + "; ".join(sorted({f"{r['name']}={r['providers'][0]}" for r in runs})) + ". "
-         "(CPUExecutionProvider means ms/img is CPU time: onnxruntime-gpu 1.18.1 in .venv-vision is the "
-         "CUDA 11 build and libcublasLt.so.11 is not installed.)", "",
+         "(onnxruntime-gpu 1.18.0 CUDA-12 build; CUDAExecutionProvider = GPU time, CPUExecutionProvider "
+         "= runs made on CPU, either before the GPU setup or with --gpu -1. For latency/VRAM comparisons "
+         "use vision/scripts/benchmark.py.)", "",
          "Regenerate: `.venv-vision/bin/python vision/scripts/eval.py --summarize`", "",
          "| run | model | input | preprocess | mAP50 | mAP50-95 | P/R/F1 @0.3 | P/R/F1 @0.4 | P/R/F1 @0.5 | "
          "FP/img @0.4 | " + " | ".join(f"R@0.4 w{b}" for b in wb) + " | ms/img |",
@@ -265,7 +277,10 @@ def main():
     ap.add_argument("--model")
     ap.add_argument("--kind", default="auto", choices=["auto", "rtmdet", "yolo"])
     ap.add_argument("--preprocess", choices=["letterbox", "stretch"])
-    ap.add_argument("--set", default="gt")
+    ap.add_argument("--set", default="gt", choices=["gt", "val"],
+                    help="gt = FROZEN GT set (report only); val = val part of --split (model selection)")
+    ap.add_argument("--split", default="split_v1", help="split for --set val")
+    ap.add_argument("--out", help="output dir (default vision/runs/baselines/<name>)")
     ap.add_argument("--name")
     ap.add_argument("--gpu", type=int, default=0)
     ap.add_argument("--viz", type=int, default=0, help="render K GT images with GT+preds into viz/")
@@ -277,7 +292,7 @@ def main():
     if not a.model or not a.name:
         ap.error("--model and --name are required")
 
-    samples, gts = load_set(a.set)
+    samples, gts = load_set(a.set, a.split)
     try:
         backend = infer.make_backend(Path(a.model), a.kind, a.preprocess, a.name, a.gpu)
     except (ValueError, FileNotFoundError, RuntimeError) as e:
@@ -293,14 +308,14 @@ def main():
         die("model produced zero predictions on the whole set (wrong preprocessing or model?)")
 
     res = metrics.evaluate(gts, preds, [s.source for s in samples])
-    out = OUT_ROOT / a.name
+    out = Path(a.out).expanduser().resolve() if a.out else OUT_ROOT / a.name
     out.mkdir(parents=True, exist_ok=True)
     n_fn, n_fp = write_errors(out, samples, gts, preds, cap=a.max_crops)
     if a.viz:
         write_viz(out, samples, gts, preds, a.viz)
 
     model_path = Path(a.model).expanduser().resolve()
-    meta = {"name": a.name, "set": a.set, "model_arg": str(model_path),
+    meta = {"name": a.name, "set": a.set, **({"split": a.split} if a.set == "val" else {}), "model_arg": str(model_path),
             "model_short": model_path.parent.name + "/" + model_path.name, **desc,
             "ms_per_img": float(np.mean(times)), "ms_per_img_median": float(np.median(times)),
             "n_predictions": n_pred, "n_fn_at_0.4": n_fn, "n_fp_at_0.4": n_fp,

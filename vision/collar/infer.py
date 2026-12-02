@@ -167,10 +167,13 @@ class YoloOnnx:
         inp = self.sess.get_inputs()[0]
         self.in_name = inp.name
         self.in_h, self.in_w = _static_hw(inp.shape)
+        # FP16 export (Ultralytics half=True) takes a float16 input; FP32 export float32
+        self.in_dtype = np.float16 if inp.type == "tensor(float16)" else np.float32
         self.providers = self.sess.get_providers()
 
     def describe(self) -> dict:
         return {"kind": self.kind, "model": str(self.path), "input_size": [self.in_h, self.in_w],
+                "input_dtype": np.dtype(self.in_dtype).name,
                 "preprocess": "letterbox",
                 "preprocess_detail": "Ultralytics centered letterbox (round, pad split, 114), BGR->RGB, /255",
                 "postprocess": f"best class per anchor, conf>={self.conf}, class-aware NMS IoU {self.iou}, "
@@ -189,6 +192,11 @@ class YoloOnnx:
         img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
         if img.shape[:2] != (self.in_h, self.in_w):
             raise RuntimeError(f"letterbox produced {img.shape[:2]}, expected {(self.in_h, self.in_w)}")
+        if self.in_dtype == np.float16:
+            # numpy's float32->float16 cast is slow (~14 ms at 1280); torch converts uint8->half fast
+            import torch
+            t = torch.from_numpy(np.ascontiguousarray(img[:, :, ::-1])).permute(2, 0, 1)[None]
+            return (t.half() / 255).contiguous().numpy(), r, left, top
         x = img[:, :, ::-1].astype(np.float32) / 255.0
         x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
         return x, r, left, top
@@ -198,7 +206,7 @@ class YoloOnnx:
         import torchvision
         h, w = img.shape[:2]
         x, r, padx, pady = self._prep(img)
-        out = self.sess.run(None, {self.in_name: x})[0]
+        out = self.sess.run(None, {self.in_name: x})[0].astype(np.float32, copy=False)
         if out.ndim != 3 or out.shape[1] < 5:
             raise RuntimeError(f"unexpected output shape {out.shape} from {self.path}")
         p = out[0].T                                   # [A, 4+nc]
