@@ -48,3 +48,17 @@ KEEP rule as in the loop (e2e >= 5 % lower, or tie and VRAM >= 10 % lower), plus
 | D4f | D4e with FP16 weights (fused pre casts uint8 -> half in graph); ref = D4e | 0.932 | 0.829 | 68/5 (ref 68/5; <= 4.5 px) | 2.77, 2.3 % (ref 2.69, 10.2 %) | 1.82 (ref 1.88) | 228 x3 (ref 254 x3) | 256 (ref 254) | 1.20 (ref 1.21) | edge (vram_ratio 0.898, e2e +3 %): re-benchmarked as D4f2 |
 | D4f2 | D4f confirmation, 5 alternating rounds; ref = D4e | 0.932 | 0.829 | 68/5 (ref 68/5; <= 4.5 px) | 2.83, 7.7 % (ref 2.63, 1.4 %) | 1.90 (ref 1.79) | 260/228/228/228/228 (ref 254 x5) | 256 (ref 282/254 x4) | 1.20 (ref 1.21) | REVERT (e2e +7 % with higher variance, VRAM -26 MB only; FP16 also moves boxes by up to 4.5 px) |
 | D2b | pre-NMS conf 0.25 re-tested on D4e (pre/post now ~30 % of e2e); ref = D4e | 0.932 | 0.829 | 68/5 (ref 68/5; dets >= 0.4 identical) | 2.60, 7.7 % (ref 2.58, 1.4 %) | 1.78 (ref 1.76) | 254 x3 (ref 254 x3) | 254 (ref 254) | 1.19 (ref 1.20) | REVERT (no gain: the conf filter is a vectorised numpy compare over 5040 anchors; NMS input is small either way. Safe to use, val mAP50 0.873 -> 0.806 only) |
+| F1 | **final `runs/best_deploy`** (= D4e: 384x640 FP32 fused-pre ONNX, `cudnn_conv_use_max_workspace=0`, `enable_cuda_graph=1`, `--gpu-pre ort`, conf 0.001) vs exp_07 as run by the training loop (640x640, CPU pre/post, ORT defaults) | 0.932 | 0.829 | 68/5 (ref 68/5; same count per image, boxes <= 2.2 px) | **2.63**, 1.7 % (ref 6.88, 1.6 %) | 1.83 (ref 3.60) | **254 x3** (ref 392 x3) | **254** (ref 2506) | 1.20 (ref 1.19) | FINAL: e2e -62 %, steady VRAM -35 %, peak VRAM -90 %, val identical. GT (report only): P/R 0.918/0.865, TP 135 FP 12 (exp_07 default: 136/12) |
+| F2 | final `runs/best_deploy` vs the exp_01 baseline (yolo11s @1280 FP32, CPU pre/post, ORT defaults) | 0.932 | 0.829 | 68/5 (ref 69/4) | **2.62**, 5.0 % (ref 28.36, 0.2 %) | 1.77 (ref 13.68) | 254 x3 (ref 716/714/718) | 254 (ref 13414) | 1.21 (ref 1.23) | e2e -91 % (10.8x faster), steady VRAM -65 %, peak VRAM -98 %; val -1 TP / +1 FP vs exp_01 (see note) |
+
+Deployment-phase notes:
+- F2 accuracy: best_deploy val P/R 0.932/0.829 (TP 68, FP 5) vs exp_01 0.945/0.841 (TP 69, FP 4): the -1 TP / +1 FP comes
+  from the training loop (exp_07 weights), not from the deployment changes (F1: identical TP/FP to exp_07).
+- Default path re-verified after all code changes (F1's reference eval = `eval.py --set val` on `runs/best/model.onnx`
+  with no deploy flags): P/R/F1/TP/FP/FN @0.4 and mAP50 exactly equal to exp_07's logged `eval_val`; 445/445
+  detections with the same per-image counts, max box difference 0.07 px, mAP50-95 0.49581 vs 0.49582 (cuDNN
+  EXHAUSTIVE algorithm choice differs between sessions; not bit-exact even between two default runs). exp_01's
+  default val P/R/TP/FP also reproduce exactly (F2 reference).
+- Not tried / blocked: TensorRT EP (listed by onnxruntime-gpu, but no libnvinfer on the machine and no pip installs
+  allowed); `gpu_mem_limit` (moot: steady 254 MB without it).
+- `load s` = InferenceSession creation; the CUDA graph is captured during the first (warm-up) runs, not included.

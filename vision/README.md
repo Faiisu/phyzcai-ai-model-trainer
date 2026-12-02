@@ -89,6 +89,17 @@ Run scripts as `.venv-vision/bin/python vision/scripts/<name>.py`. For ad-hoc us
 - `make_split()`, `split_summary()`, `load_split(name)` (reads `splits/<name>.json`),
   `to_coco()`, `write_coco_files(split_name)` (writes `runs/_derived/*.json`), `eval_set(name)`.
 
+## Deployment build (no retraining)
+
+`vision/runs/best_deploy/` (gitignored like `runs/best`) holds the deployable ONNX + `deploy.json` + README:
+exp_07 weights re-exported at 384x640 with the preprocessing fused into the graph
+(`scripts/export_deploy.py --imgsz 384 640 --fuse-pre`), ORT CUDA options `cudnn_conv_use_max_workspace=0`,
+`enable_cuda_graph=1`, IOBinding (`--gpu-pre ort`). Load it with `collar.infer.load_deploy(dir)`.
+`eval.py` / `benchmark.py` take the deploy flags `--conf`, `--cuda-opt KEY=VALUE`, `--gpu-pre`; their defaults
+are the training-loop setup, so earlier numbers reproduce. `scripts/deploy_experiment.py` compares two deploy
+configs (val + GT report-only + alternating benchmarks + MLflow run tagged `phase=deploy`). Results:
+`experiments.md`, section "Deployment phase".
+
 ## Rules
 
 1. **The GT set `vision/data/collar_ground_truth` is FROZEN.** Evaluate on it only. Never

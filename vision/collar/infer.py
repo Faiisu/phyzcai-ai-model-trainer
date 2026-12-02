@@ -436,6 +436,15 @@ def detect_kind(onnx_path: Path) -> str:
     raise ValueError(f"cannot auto-detect model kind from I/O names inputs={ins} outputs={outs}; pass --kind")
 
 
+def load_deploy(deploy_dir: Path, device: int = 0) -> "YoloOnnx":
+    """Backend configured from <deploy_dir>/deploy.json (e.g. vision/runs/best_deploy)."""
+    d = Path(deploy_dir)
+    cfg = json.loads((d / "deploy.json").read_text())
+    return YoloOnnx(d / cfg["model_file"], conf=cfg["postprocess"]["pre_nms_conf"],
+                    iou=cfg["postprocess"]["nms_iou"], max_det=cfg["postprocess"]["max_det"], device=device,
+                    cuda_opts=cfg["ort"]["cuda_provider_options"], gpu_pre=cfg["runtime"]["gpu_pre"])
+
+
 def make_backend(model: Path, kind: str = "auto", preprocess: str | None = None, name: str = "model",
                  device: int = 0, conf: float = 0.001, cuda_opts: dict | None = None, gpu_pre: str = "off"):
     """``conf`` / ``cuda_opts`` / ``gpu_pre``: YOLO deployment options (see module docstring);
