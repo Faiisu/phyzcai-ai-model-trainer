@@ -49,7 +49,7 @@ def _args():
     ap.add_argument("--conf", type=float, default=0.001, help="YOLO pre-NMS confidence")
     ap.add_argument("--cuda-opt", action="append", default=[], metavar="KEY=VALUE",
                     help="extra ORT CUDA EP provider option (repeatable)")
-    ap.add_argument("--gpu-pre", default="off", choices=["off", "resize_cpu", "full"])
+    ap.add_argument("--gpu-pre", default="off", choices=["off", "resize_cpu", "full", "ort"])
     return ap.parse_args()
 
 

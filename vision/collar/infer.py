@@ -27,7 +27,12 @@ Deployment options (YoloOnnx; all default OFF so earlier results reproduce exact
   feed ORT through IOBinding on preallocated device buffers: bit-identical preprocessing to
   ``off``), or ``full`` (upload the full uint8 frame, resize on GPU with torch bilinear,
   align_corners=False, rounded to uint8 like cv2; not bit-identical to cv2 INTER_LINEAR).
-  With IOBinding, ``cuda_opts={"enable_cuda_graph": "1"}`` can also be used (fixed buffers).
+  ``ort``: no torch on the GPU: CPU letterbox, the input is copied into a fixed ORT OrtValue on
+  the device (``update_inplace``) and the output is read from a fixed device OrtValue (IOBinding).
+  Meant for models with the preprocessing fused into the graph (``export_deploy.py --fuse-pre``:
+  input ``images_u8`` uint8 [1,H,W,3] BGR letterboxed, graph does BGR->RGB, NCHW, cast, /255), so
+  only the uint8 image crosses PCIe; works with plain float models too.
+  With IOBinding (any gpu_pre != off), ``cuda_opts={"enable_cuda_graph": "1"}`` can also be used.
 """
 from __future__ import annotations
 
@@ -92,7 +97,7 @@ def add_deploy_args(ap) -> None:
                     help="YOLO pre-NMS confidence (0.001 = mAP mode, default; deploy mode e.g. 0.25 <= 0.4)")
     ap.add_argument("--cuda-opt", action="append", default=[], metavar="KEY=VALUE",
                     help="extra ORT CUDA EP provider option (repeatable), e.g. cudnn_conv_algo_search=HEURISTIC")
-    ap.add_argument("--gpu-pre", default="off", choices=["off", "resize_cpu", "full"],
+    ap.add_argument("--gpu-pre", default="off", choices=["off", "resize_cpu", "full", "ort"],
                     help="YOLO preprocessing on GPU + IOBinding (default off = CPU numpy path)")
 
 
@@ -201,8 +206,8 @@ class YoloOnnx:
     def __init__(self, onnx_path: Path, conf: float = 0.001, iou: float = 0.7, max_det: int = 300,
                  device: int = 0, cuda_opts: dict | None = None, gpu_pre: str = "off"):
         import torch  # noqa: F401  (torchvision NMS)
-        if gpu_pre not in ("off", "resize_cpu", "full"):
-            raise ValueError(f"gpu_pre must be off|resize_cpu|full, got {gpu_pre}")
+        if gpu_pre not in ("off", "resize_cpu", "full", "ort"):
+            raise ValueError(f"gpu_pre must be off|resize_cpu|full|ort, got {gpu_pre}")
         if gpu_pre != "off" and device < 0:
             raise ValueError("gpu_pre needs a CUDA device")
         self.path = Path(onnx_path)
@@ -211,15 +216,29 @@ class YoloOnnx:
         self.sess = _session(self.path, device, self.cuda_opts)
         inp = self.sess.get_inputs()[0]
         self.in_name = inp.name
-        self.in_h, self.in_w = _static_hw(inp.shape)
-        # FP16 export (Ultralytics half=True) takes a float16 input; FP32 export float32
-        self.in_dtype = np.float16 if inp.type == "tensor(float16)" else np.float32
+        # preprocessing fused into the graph (export_deploy.py --fuse-pre): uint8 NHWC BGR letterboxed input
+        self.fused_pre = inp.type == "tensor(uint8)"
+        if self.fused_pre:
+            if len(inp.shape) != 4 or inp.shape[3] != 3 or not all(isinstance(d, int) for d in inp.shape):
+                raise ValueError(f"fused-pre model needs a static [1,H,W,3] uint8 input, got {inp.shape}")
+            self.in_h, self.in_w = inp.shape[1], inp.shape[2]
+            self.in_dtype = np.uint8
+            if gpu_pre in ("resize_cpu", "full"):
+                raise ValueError("fused-pre models take uint8 input: use gpu_pre off or ort")
+        else:
+            self.in_h, self.in_w = _static_hw(inp.shape)
+            # FP16 export (Ultralytics half=True) takes a float16 input; FP32 export float32
+            self.in_dtype = np.float16 if inp.type == "tensor(float16)" else np.float32
         self.providers = self.sess.get_providers()
-        if gpu_pre != "off":
+        if gpu_pre in ("resize_cpu", "full"):
             self._init_gpu()
+        elif gpu_pre == "ort":
+            self._init_ort_binding()
 
     def describe(self) -> dict:
         pre = {"off": "CPU: cv2 resize + copyMakeBorder, numpy to-tensor, numpy feed",
+               "ort": "CPU letterbox (+ to-tensor unless fused in graph); copy into fixed device OrtValue; "
+                      "IOBinding (no torch on GPU)",
                "resize_cpu": "cv2 resize on CPU (uint8); upload uint8; pad/RGB/scale/cast on GPU (torch); IOBinding",
                "full": "upload full uint8 frame; resize (torch bilinear, rounded) + pad/RGB/scale/cast on GPU; "
                        "IOBinding"}[self.gpu_pre]
@@ -229,6 +248,7 @@ class YoloOnnx:
                 "preprocess_detail": "Ultralytics centered letterbox (round, pad split, 114), BGR->RGB, /255",
                 "postprocess": f"best class per anchor, conf>={self.conf}, class-aware NMS IoU {self.iou}, "
                                f"max_det {self.max_det}",
+                "fused_pre": self.fused_pre,
                 "pre_nms_conf": self.conf, "cuda_opts": self.cuda_opts, "gpu_pre": self.gpu_pre,
                 "gpu_pre_detail": pre,
                 "providers": self.providers}
@@ -251,6 +271,8 @@ class YoloOnnx:
         if (w, h) != (nw, nh):
             img = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_LINEAR)
         img = cv2.copyMakeBorder(img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(114, 114, 114))
+        if self.fused_pre:                             # graph does BGR->RGB, NCHW, cast, /255
+            return np.ascontiguousarray(img[None]), r, left, top
         if self.in_dtype == np.float16:
             # numpy's float32->float16 cast is slow (~14 ms at 1280); torch converts uint8->half fast
             import torch
@@ -280,6 +302,24 @@ class YoloOnnx:
                       oshape, self.y_gpu.data_ptr())
         self.binding = b
         self._last_geom = None
+
+    def _init_ort_binding(self):
+        import onnxruntime as ort
+        out = self.sess.get_outputs()[0]
+        self.out_name = out.name
+        oshape = [int(d) for d in out.shape]
+        odt = np.float16 if out.type == "tensor(float16)" else np.float32
+        ishape = [1, self.in_h, self.in_w, 3] if self.fused_pre else [1, 3, self.in_h, self.in_w]
+        self.x_ort = ort.OrtValue.ortvalue_from_shape_and_type(ishape, self.in_dtype, "cuda", self.device)
+        self.y_ort = ort.OrtValue.ortvalue_from_shape_and_type(oshape, odt, "cuda", self.device)
+        b = self.sess.io_binding()
+        b.bind_ortvalue_input(self.in_name, self.x_ort)
+        b.bind_ortvalue_output(self.out_name, self.y_ort)
+        self.binding = b
+
+    def _run_ort(self) -> np.ndarray:
+        self.sess.run_with_iobinding(self.binding)
+        return self.y_ort.numpy()
 
     def _prep_gpu(self, img: np.ndarray):
         """Fill self.x_gpu in place; returns (r, left, top)."""
@@ -317,7 +357,7 @@ class YoloOnnx:
 
     def run_only(self):
         """session run on the already-prepared input (benchmark 'session_run' for the GPU path)."""
-        return self._run_gpu()
+        return self._run_ort() if self.gpu_pre == "ort" else self._run_gpu()
 
     def _post(self, out: np.ndarray, r: float, padx: int, pady: int, w: int, h: int):
         import torch
@@ -349,7 +389,11 @@ class YoloOnnx:
 
     def predict(self, img: np.ndarray):
         h, w = img.shape[:2]
-        if self.gpu_pre != "off":
+        if self.gpu_pre == "ort":
+            x, r, padx, pady = self._prep(img)
+            self.x_ort.update_inplace(x)               # synchronous H2D into the bound buffer
+            out = self._run_ort()
+        elif self.gpu_pre != "off":
             r, padx, pady = self._prep_gpu(img)
             out = self._run_gpu()
         else:
