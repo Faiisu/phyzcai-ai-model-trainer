@@ -22,6 +22,32 @@ inference VRAM (MB) — **while accuracy stays acceptable**:
 > KEEP/REVERT, not the next hypothesis, not thresholds, not early stopping. Read `val` only when deciding.
 > Do not open GT error crops when choosing what to try next. Never train on GT, never edit it.
 
+> ## THE LICENSE RULE (set by the user 2026-12-02; overrides everything below)
+> **Train only with models whose license allows full commercial use with no copyleft obligations.**
+> Allowed: **Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause.** This applies to ALL of:
+> 1. the training / model code (framework or repo the architecture comes from),
+> 2. the **pretrained weights** you start from (their own license / model card, which can differ from the code's),
+> 3. any extra library that ends up inside the exported model or the inference service.
+>
+> **Forbidden** for training: AGPL / GPL / LGPL, any non-commercial or research-only license (e.g. CC-BY-NC),
+> licenses with use restrictions (e.g. RAIL-style), and anything with no license or an unclear one.
+> **This bans Ultralytics** (YOLOv5 / v8 / YOLO11 / its RT-DETR implementation, and their COCO weights: AGPL-3.0),
+> so `scripts/run_experiment.py` and `configs/search_space.yaml` (Ultralytics-only) must not be used for new
+> training until a permissively licensed backend replaces them.
+>
+> Procedure:
+> - **Before installing or training**, read the LICENSE file of the code repo AND the license of the
+>   weights at the exact version you use. Record both (name + URL + version/commit) in the run's MLflow
+>   params (`license_code`, `license_weights`) and in `vision/experiments.md`.
+> - If either license is not in the allowed list, or you are unsure, **stop and ask the user**. Do not
+>   assume a "free" or "open" model is commercially usable.
+> - Candidates to verify (not pre-approved; check at install time): MMDetection / RTMDet (Apache-2.0),
+>   YOLOX (Apache-2.0), D-FINE, DEIM, the original RT-DETR repo (Apache-2.0), RF-DETR nano–base (Apache-2.0).
+>   Runtime: onnxruntime (MIT) and PyTorch (BSD-3-Clause) are fine.
+> - Already-trained Ultralytics models (`subway-supervisor-collar` v0.1, exp_01–exp_11) are an **AGPL-3.0
+>   prototype**: keep them labelled as such, do not ship them commercially, and do not fine-tune from them
+>   or distil from them into a release model.
+
 ## Workspace Layout (all under `vision/`)
 - `configs/train.yaml` — The ONLY file you edit between runs.
 - `configs/search_space.yaml` — Whitelist of values per key + fixed settings. **Do not edit.** Configs
