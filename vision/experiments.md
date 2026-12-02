@@ -103,3 +103,9 @@ Yardstick only (AGPL, not a reference for decisions): best_deploy = exp_07, val 
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | rtm_01 | rtm_01_a8e46fbd | baseline rtmdet_s@800, 100 ep, mixup 0.5, stage2 10 (best ep 86) | rtmdet_s | 800 | 0.913 | 0.890 | 0.901 | 0.900 | 13.01 (run 8.30) | 460 (peak 4824) | 0.974 | BASELINE / KEEP (TP/FP 73/7) |
 | rtm_02 | rtm_02_ad31d80d | imgsz 800->640 (best ep 90) | rtmdet_s | 640 | 0.921 | 0.854 | 0.886 | 0.854 | 9.54 (run 6.33); paired 9.48 vs 13.39 = -29 % | 456 (peak 4820) | 0.942 (GT P 0.930, 147/11) | KEEP (TP/FP 70/6, recall margin 4 boxes; <32 px 5/8) |
+| rtm_03 | (stopped) | rtmdet_tiny@640 | rtmdet_tiny | 640 | - | - | - | - | - | - | - | STOPPED by user during training |
+
+**2026-12-03: loop stopped by the user, who accepted rtm_01 (rtmdet_s@800, val P/R 0.913/0.890, GT R 0.974) as the
+chosen model.** It is published as HF `faiisu/subway-supervisor-collar` tag v0.2; `runs/best_rtmdet` = rtm_01.
+rtm_02 (s@640, 0.921/0.854, -29 % e2e) remains the faster alternative. Not done: deploy tuning of rtm_01 (rect input,
+fused pre, CUDA graph, cudnn workspace 0).
