@@ -34,3 +34,10 @@ Copy `mcp_config.example.json` into your MCP client config (Antigravity, Cursor,
 2. Update `model_name_or_path` and `template` in `configs/train.yaml`.
 3. Tell your AI Agent:
    > "Follow `AGENT_INSTRUCTIONS.md`. Run up to 8 experiments to maximize `eval_primary_score` on `data/eval_golden.jsonl`."
+
+## Vision track
+
+A separate collar object-detection track (RTMDet / mmdet, ONNX `.nam` deploys) lives in
+[`vision/`](vision/README.md), with its own venv `.venv-vision` (`bash vision/setup_env.sh`),
+env file `vision/.env` and MLflow store `vision/mlruns`. It does not use or change the LLM
+pipeline above. See `vision/README.md` for layout, rules and the import convention.

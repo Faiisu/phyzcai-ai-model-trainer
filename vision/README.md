@@ -1,0 +1,89 @@
+# Vision track: collar object detection
+
+A separate track inside auto-finetune for training and evaluating an object detector
+for "manager collar" in store-camera frames (RTMDet / mmdet 3.x, deployed as an mmdeploy
+ONNX `.nam` package). It has its own venv (`.venv-vision`), env file (`vision/.env`) and
+MLflow store (`vision/mlruns`). It shares nothing with the LLM pipeline at the repo root;
+do not use the LLM `.venv`, `.env`, `mlruns` or `outputs` from here.
+
+Merged on 2026-12-02 from the old standalone project `/mnt/data/workspaces/collar-autotrain`
+(kept until the user approves deletion).
+
+## Layout
+
+```
+.venv-vision/            uv venv, python 3.10 (gitignored; rebuild with vision/setup_env.sh)
+vision/
+  collar/                python package: paths.py (ROOT = vision/, loads .env), data.py
+  scripts/               entry points (see import convention below)
+  configs/               mmdet configs (tracked)
+  splits/                split_vN.json (tracked, small; NOT generated yet)
+  .env                   vision env (TMPDIR/caches/MLflow/CUDA), uses ${VISION_ROOT}
+  requirements.lock.txt  exact package versions (uv pip freeze)
+  setup_env.sh           rebuilds .venv-vision from the lock
+  data/                  (gitignored) collar_labelled_data (806 imgs), collar_ground_truth (200 imgs)
+  baselines/             (gitignored) the two production .nam packages + unzipped dirs
+  runs/                  (gitignored) training outputs; runs/_derived = generated COCO jsons
+  mlruns/                (gitignored) MLflow sqlite store: mlruns/mlflow.db
+  cache/                 (gitignored) uv, torch, hf caches and tmp
+```
+
+## Environment
+
+```bash
+bash vision/setup_env.sh                 # (re)build .venv-vision; idempotent
+source .venv-vision/bin/activate         # optional; or call .venv-vision/bin/python directly
+```
+
+Stack: torch 2.1.2+cu121, torchvision 0.16.2, mmcv 2.1.0 (openmmlab cu121/torch2.1 wheel),
+mmengine 0.10.7, mmdet 3.3.0, mmdeploy 1.3.1, onnxruntime-gpu 1.18.1, mlflow 2.22.5, numpy<2.
+
+`import collar.paths` (done by `collar.data` too) loads `vision/.env` with
+`os.environ.setdefault`, so variables already set in the shell win. `${VISION_ROOT}` in
+`.env` expands to the absolute `vision/` directory, so the tree can be moved freely.
+MLflow: `MLFLOW_TRACKING_URI=sqlite:///<abs>/vision/mlruns/mlflow.db`, experiment `collar-autotrain`.
+
+## Import convention
+
+`vision/` is the import root (the `collar` package lives directly in it). Every script in
+`vision/scripts/` starts with this bootstrap, so it runs from any working directory:
+
+```python
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # vision/
+from collar import paths, data                                 # paths loads vision/.env
+```
+
+Run scripts as `.venv-vision/bin/python vision/scripts/<name>.py`. For ad-hoc use:
+`cd vision && ../.venv-vision/bin/python -c "from collar import data; ..."`.
+
+## Data API (`collar.data`)
+
+- `load(dataset_dir) -> list[Sample]`; `Sample(sample_id, image, width, height, source, camera, ts, boxes)`,
+  `boxes = [[x1, y1, x2, y2, cls], ...]` in pixels. Boxes come from `annotations.jsonl`
+  (`collar_boxes` + `sleeve_boxes`) and every load is cross-checked against `annotations_coco.json`.
+  Expected: `load(paths.LABELLED)` 806 samples / 540 collar boxes; `load(paths.GT)` 200 / 156.
+- `ts` is naive Asia/Bangkok local time: the `ts_bkk` row field when present, else parsed from
+  the filename (`YYYYMMDD_HHMMSSmmm_...` or `YYYYMMDDTHHMMSS_ffffff_camN_...`). All rows parse.
+- `make_split()`, `split_summary()`, `load_split(name)` (reads `splits/<name>.json`),
+  `to_coco()`, `write_coco_files(split_name)` (writes `runs/_derived/*.json`), `eval_set(name)`.
+
+## Rules
+
+1. **The GT set `vision/data/collar_ground_truth` is FROZEN.** Evaluate on it only. Never
+   train on it, never use it for model selection/early stopping/threshold tuning, never edit it.
+   Model selection uses the `val` part of a split of `collar_labelled_data`.
+2. **Deploy score threshold default: 0.4** (report metrics at 0.4 alongside mAP).
+3. **Baselines** (`vision/baselines/Subway_collar.nam`, `vision/baselines/261111_trilling_collar.nam`):
+   both are RTMDet-s exported with mmdeploy 1.3.1 to ONNX (onnxruntime, FP32, static input
+   `1x3x640x640`, outputs `dets [1,N,5]` + `labels [1,N]`). NMS is baked into the graph:
+   score 0.05 / IoU 0.5 / keep_top_k 100 (`detail.json` -> `post_processing`). The
+   `test_cfg` in `pipeline.json` (score_thr 0.001, IoU 0.65) is NOT what the ONNX runs.
+   Preprocess: keep-ratio resize to 640, pad 114.
+4. **Classes:** `0 Manager_Collar`, `1 "Manager_ sleeve"` (with the space). Keep both, in this
+   order and spelling, for `label_map.txt` compatibility, even though the current data has
+   no sleeve boxes.
+5. Splits are tracked in `vision/splits/`; once a split is used for a reported result, do not
+   overwrite it, make a new version.
+6. Heavy files stay in the gitignored dirs above; never commit data, models, venvs or caches.
