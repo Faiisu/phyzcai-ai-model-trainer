@@ -50,7 +50,49 @@
         "session_run_ms": 8.298,
         "vram_steady_mb": 460.0,
         "vram_peak_mb": 4824.0
-      }
+      },
+      "role": "chosen (accepted by the user 2026-12-03)"
+    },
+    "rtm02": {
+      "source_run": "rtm_02_ad31d80d",
+      "mlflow_run_id": "64df47d650184ef1b180d3d1b03248c1",
+      "architecture": "RTMDet-s (MMDetection)",
+      "training": "rtmdet_s @640x640 from COCO, 100 epochs, AdamW lr 0.001, batch 16, mosaic+mixup 0.5, last 10 epochs no mosaic, EMA; best epoch 90",
+      "input_hw": [
+        640,
+        640
+      ],
+      "files": {
+        "model.onnx": "b47b2451ff6691f5a02dad856fed3e8c",
+        "best.pth": "17e9985f2eec08ee495b4c54c228e344"
+      },
+      "val@0.4": {
+        "P": 0.921,
+        "R": 0.854,
+        "F1": 0.886,
+        "TP": 70,
+        "FP": 6,
+        "FN": 12,
+        "mAP50": 0.854
+      },
+      "gt@0.4 (report only)": {
+        "P": 0.93,
+        "R": 0.942,
+        "TP": 147,
+        "FP": 11
+      },
+      "bench": {
+        "e2e_ms": 9.543,
+        "session_run_ms": 6.333,
+        "vram_steady_mb": 456.0,
+        "vram_peak_mb": 4820.0,
+        "paired_vs_rtm01": {
+          "rtm02_e2e_ms": 9.476,
+          "rtm01_e2e_ms": 13.387,
+          "ratio": 0.7079
+        }
+      },
+      "role": "faster alternative (-29 % e2e, recall margin 4 boxes)"
     }
   }
 }

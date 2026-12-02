@@ -21,7 +21,8 @@ prototype kept for reference only.
 
 | tag | variant | model / input | val P / R @0.4 | GT P / R (report only) | e2e ms | VRAM MB |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
-| **v0.2** | `v0.2/rtm01` | RTMDet-s, 800x800 (Apache-2.0) | 0.913 / 0.890 | 0.874 / 0.974 | 13.0 | 460 |
+| **v0.2** | `v0.2/rtm01` (chosen) | RTMDet-s, 800x800 (Apache-2.0) | 0.913 / 0.890 | 0.874 / 0.974 | 13.0 | 460 |
+| **v0.2.1** | `v0.2/rtm02` (faster) | RTMDet-s, 640x640 (Apache-2.0) | 0.921 / 0.854 | 0.930 / 0.942 | 9.5 | 456 |
 | v0.1 | `v0.1/fast` | yolo11n, 384x640 (AGPL) | 0.932 / 0.829 | 0.918 / 0.865 | 3.11 | 254 |
 | v0.1 | `v0.1/accurate` | yolo11s, 480x800 (AGPL) | 0.959 / 0.854 | 0.920 / 0.955 | 5.00 | 320 |
 
@@ -33,8 +34,9 @@ Details: `<version>/README.md`, `<version>/MANIFEST.json`, `<version>/<variant>/
 
 ```python
 from huggingface_hub import snapshot_download
-path = snapshot_download("faiisu/subway-supervisor-collar", revision="v0.2")
-# path/v0.2/rtm01/model.onnx (+ deploy.json, best.pth)
+path = snapshot_download("faiisu/subway-supervisor-collar", revision="v0.2.1")
+# path/v0.2/rtm01/model.onnx, path/v0.2/rtm02/model.onnx (+ deploy.json, best.pth)
+# tag v0.2 = rtm01 only
 # v0.1: revision="v0.1" -> path/v0.1/{fast,accurate}/model.onnx
 ```
 
