@@ -18,3 +18,6 @@ vision/cache/
 
 # MLflow server artifact store (created when vision runs upload artifacts)
 mlartifacts/
+# vision model packages: binaries stay local, metadata is tracked
+vision/models/**/*.onnx
+vision/models/**/*.pt
