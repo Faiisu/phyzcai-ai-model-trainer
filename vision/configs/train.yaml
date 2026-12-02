@@ -1,6 +1,6 @@
 # Current collar YOLO config: the ONLY file the loop agent edits.
 # Every value must be in vision/configs/search_space.yaml (`search`). Change at most 1-2 values per run.
-model: yolo11s
+model: yolo11n
 imgsz: 640
 epochs: 60
 batch: 8
