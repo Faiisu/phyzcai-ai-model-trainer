@@ -108,55 +108,164 @@ def load(dataset_dir: Path) -> list[Sample]:
 
 # ---------------------------------------------------------------- split
 
-def make_split(samples: list[Sample], val_frac: float = 0.15, block: int = 20,
-               scene_gap_s: float = 30.0, seed: int = 0) -> dict:
-    """Split by time blocks inside each (source, camera) stream.
+def legacy_views(samples: list[Sample], iters: int = 10) -> dict[str, str]:
+    """Assign each camera-less (collar_01..05) sample to one of two physical views.
 
-    Frames are sorted by timestamp, cut into scenes at gaps > scene_gap_s, scenes are
-    cut into blocks of <= `block` consecutive frames, and whole blocks go to val until
-    each stream reaches val_frac. Near-duplicate neighbouring frames therefore stay on
-    the same side, except at block edges, which are dropped from train (1 frame each).
+    collar_01..05 are consecutive time chunks of a recording that interleaves TWO cameras
+    (~5 s apart, sub-second ts phase ~.9 vs ~.4). Neighbouring frames of the same view
+    differ by mean-abs-diff ~5 (0-255 grey, 96x54 thumbnail); across views by ~79. The
+    phase drifts for a few frames, so views are assigned by appearance: 2-means on grey
+    thumbnails, initialised from the phase. Returns sample_id -> 'legacyA' | 'legacyB'
+    (A = phase ~.9 cluster). Deterministic. Pass labelled + GT together to compare them.
+    """
+    import numpy as np
+    from PIL import Image
+    ss = sorted((s for s in samples if not s.camera), key=lambda s: s.sample_id)
+    if not ss:
+        return {}
+    X = np.stack([np.asarray(Image.open(s.image).convert("L").resize((96, 54), Image.BILINEAR),
+                             dtype=np.float32).ravel() for s in ss])
+    f = np.array([s.ts.microsecond / 1e6 for s in ss])
+    lab = ((f >= 0.15) & (f < 0.6)).astype(int)          # 0 = A (~.9), 1 = B (~.4)
+    for _ in range(iters):
+        m = np.stack([X[lab == k].mean(0) for k in (0, 1)])
+        d = np.abs(X[:, None, :] - m[None]).mean(2)
+        new = d.argmin(1)
+        if (new == lab).all():
+            break
+        lab = new
+    d_own, d_other = d[np.arange(len(ss)), lab], d[np.arange(len(ss)), 1 - lab]
+    if not (d_other > 2 * d_own).all():
+        raise RuntimeError("legacy view clustering is ambiguous for some frames")
+    return {s.sample_id: "legacyA" if k == 0 else "legacyB" for s, k in zip(ss, lab)}
+
+
+def timeline_of(s: Sample, views: dict[str, str]) -> str:
+    """Physical camera timeline: the camera field (cam1/cam2) or the legacy view."""
+    return s.camera or views[s.sample_id]
+
+
+def _scenes(ss: list[Sample], scene_gap_s: float) -> list[list[Sample]]:
+    """Cut a time-sorted list into scenes at gaps > scene_gap_s."""
+    out, cur = [], []
+    for s in ss:
+        if cur and (s.ts - cur[-1].ts).total_seconds() > scene_gap_s:
+            out.append(cur)
+            cur = []
+        cur.append(s)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def _chunks(seq: list, block: int) -> list[list]:
+    """Split seq into ceil(len/block) near-equal consecutive chunks (each <= block)."""
+    k = -(-len(seq) // block)
+    q, r = divmod(len(seq), k)
+    out, i = [], 0
+    for j in range(k):
+        n = q + (1 if j < r else 0)
+        out.append(seq[i:i + n])
+        i += n
+    return out
+
+
+def _n_collar(ss) -> int:
+    return sum(1 for s in ss for b in s.boxes if b[4] == paths.COLLAR)
+
+
+def _buffer_drops(ss: list[Sample], val_ids: set, buffer_s: float) -> set:
+    """Ids of non-val frames within buffer_s seconds of a val frame (ss time-sorted)."""
+    vts = [s.ts for s in ss if s.sample_id in val_ids]
+    drop = set()
+    if not vts:
+        return drop
+    j = 0
+    for s in ss:
+        if s.sample_id in val_ids:
+            continue
+        while j + 1 < len(vts) and vts[j + 1] <= s.ts:
+            j += 1
+        near = min(abs((v - s.ts).total_seconds()) for v in vts[max(0, j - 1): j + 2])
+        if near <= buffer_s:
+            drop.add(s.sample_id)
+    return drop
+
+
+def make_split(samples: list[Sample], val_frac: float = 0.15, block: int = 12,
+               scene_gap_s: float = 30.0, buffer_s: float = 15.0, seed: int = 0,
+               trials: int = 4000, drop_weight: float = 0.5) -> dict:
+    """Leak-aware val split by time blocks, balanced per source.
+
+    1. Frames are grouped per camera timeline (timeline_of / legacy_views), sorted by ts and cut into
+       scenes at gaps > scene_gap_s. A scene part belonging to one source is a block if it
+       has <= `block` frames, else it is cut into near-equal consecutive blocks <= `block`.
+    2. Per source, `trials` seeded random block subsets are drawn (shuffle, then greedily
+       add blocks that keep the val image count <= target); the subset minimising
+       |imgs-target|/target + |collar-target_c|/target_c + drop_weight*drops/n is kept.
+       Small blocks + exact-target search fix the overshoot of plain greedy whole blocks
+       (old draft: 176/806 = 22% val); the drop term favours whole scenes, which need no
+       buffer at all.
+    3. Train frames within buffer_s seconds of any val frame on the same camera timeline
+       (across collar_0N source boundaries too) are dropped.
+    Deterministic for a given (samples, params).
     """
     rng = random.Random(seed)
-    streams = defaultdict(list)
+    views = legacy_views(samples)
+    tl = defaultdict(list)
     for s in samples:
-        streams[(s.source, s.camera)].append(s)
-    train, val, dropped = [], [], []
-    for key in sorted(streams):
-        ss = sorted(streams[key], key=lambda s: (s.ts or datetime.min, s.sample_id))
-        blocks, cur = [], []
-        for s in ss:
-            if cur and (len(cur) >= block or (s.ts and cur[-1].ts and
-                        (s.ts - cur[-1].ts).total_seconds() > scene_gap_s)):
-                blocks.append(cur)
-                cur = []
-            cur.append(s)
-        if cur:
-            blocks.append(cur)
-        target = max(1, round(val_frac * len(ss)))
-        order = list(range(len(blocks)))
-        rng.shuffle(order)
-        chosen, n = set(), 0
-        for i in order:
-            if n >= target:
-                break
-            chosen.add(i)
-            n += len(blocks[i])
-        for i, b in enumerate(blocks):
-            if i in chosen:
-                val += b
-            else:
-                # drop the train frame adjacent to a val block (same scene) to limit leakage
-                left = i - 1 in chosen and _close(blocks[i - 1][-1], b[0], scene_gap_s)
-                right = i + 1 in chosen and _close(b[-1], blocks[i + 1][0], scene_gap_s)
-                keep = b[1 if left else 0: len(b) - (1 if right else 0)]
-                dropped += [x for x in b if x not in keep]
-                train += keep
+        if s.ts is None:
+            raise ValueError(f"sample without timestamp: {s.sample_id}")
+        tl[timeline_of(s, views)].append(s)
+    blocks_by_src = defaultdict(list)
+    for key in sorted(tl):
+        tl[key].sort(key=lambda s: (s.ts, s.sample_id))
+        for sc in _scenes(tl[key], scene_gap_s):
+            parts = defaultdict(list)
+            for s in sc:
+                parts[s.source].append(s)
+            for src in sorted(parts):
+                blocks_by_src[src] += _chunks(parts[src], block)
+
+    val_ids = set()
+    for src in sorted(blocks_by_src):
+        blocks = blocks_by_src[src]
+        ss = sorted((s for b in blocks for s in b), key=lambda s: (s.ts, s.sample_id))
+        n, nc = len(ss), _n_collar(ss)
+        t_img, t_col = max(1, round(val_frac * n)), max(1, val_frac * nc)
+        sizes = [len(b) for b in blocks]
+        cols = [_n_collar(b) for b in blocks]
+        best = None
+        for _ in range(trials):
+            order = list(range(len(blocks)))
+            rng.shuffle(order)
+            chosen, k = [], 0
+            for i in order:
+                if k + sizes[i] <= t_img:
+                    chosen.append(i)
+                    k += sizes[i]
+            ids = {s.sample_id for i in chosen for s in blocks[i]}
+            c = sum(cols[i] for i in chosen)
+            drops = len(_buffer_drops(ss, ids, buffer_s))
+            score = (abs(k - t_img) / t_img + abs(c - t_col) / t_col
+                     + drop_weight * drops / n)
+            key = (round(score, 9), sorted(chosen))
+            if best is None or key < best[0]:
+                best = (key, ids)
+        val_ids |= best[1]
+
+    dropped = set()
+    for key in sorted(tl):
+        dropped |= _buffer_drops(tl[key], val_ids, buffer_s)
+    all_ids = {s.sample_id for s in samples}
+    train = all_ids - val_ids - dropped
     return {
-        "params": dict(val_frac=val_frac, block=block, scene_gap_s=scene_gap_s, seed=seed),
-        "train": sorted(s.sample_id for s in train),
-        "val": sorted(s.sample_id for s in val),
-        "dropped_edge_frames": sorted(s.sample_id for s in dropped),
+        "params": dict(val_frac=val_frac, block=block, scene_gap_s=scene_gap_s,
+                       buffer_s=buffer_s, seed=seed, trials=trials, drop_weight=drop_weight,
+                       timeline="camera field; collar_01..05 = two interleaved views split by legacy_views()"),
+        "train": sorted(train),
+        "val": sorted(val_ids),
+        "dropped": sorted(dropped),
     }
 
 
@@ -167,7 +276,7 @@ def _close(a: Sample, b: Sample, gap: float) -> bool:
 def split_summary(samples: list[Sample], split: dict) -> dict:
     by_id = {s.sample_id: s for s in samples}
     out = {}
-    for part in ("train", "val"):
+    for part in ("train", "val", "dropped"):
         ss = [by_id[i] for i in split[part]]
         src = defaultdict(lambda: [0, 0])
         for s in ss:
@@ -176,7 +285,13 @@ def split_summary(samples: list[Sample], split: dict) -> dict:
         out[part] = {"images": len(ss),
                      "collar_boxes": sum(v[1] for v in src.values()),
                      "by_source": {k: {"images": v[0], "collar_boxes": v[1]} for k, v in sorted(src.items())}}
-    out["dropped_edge_frames"] = len(split["dropped_edge_frames"])
+    tot = defaultdict(lambda: [0, 0])
+    for s in samples:
+        tot[s.source][0] += 1
+        tot[s.source][1] += sum(1 for b in s.boxes if b[4] == paths.COLLAR)
+    out["val_frac"] = {"images": round(out["val"]["images"] / len(samples), 4),
+                       "by_source": {k: round(out["val"]["by_source"].get(k, {"images": 0})["images"] / v[0], 4)
+                                     for k, v in sorted(tot.items())}}
     return out
 
 

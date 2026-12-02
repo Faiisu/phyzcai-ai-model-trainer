@@ -1,0 +1,235 @@
+{
+ "train": {
+  "images": 681,
+  "collar_boxes": 453,
+  "by_source": {
+   "collar_01": {
+    "images": 19,
+    "collar_boxes": 14
+   },
+   "collar_02": {
+    "images": 137,
+    "collar_boxes": 82
+   },
+   "collar_03": {
+    "images": 139,
+    "collar_boxes": 71
+   },
+   "collar_04": {
+    "images": 135,
+    "collar_boxes": 83
+   },
+   "collar_05": {
+    "images": 132,
+    "collar_boxes": 94
+   },
+   "collar_labelled": {
+    "images": 119,
+    "collar_boxes": 109
+   }
+  }
+ },
+ "val": {
+  "images": 120,
+  "collar_boxes": 82,
+  "by_source": {
+   "collar_01": {
+    "images": 3,
+    "collar_boxes": 3
+   },
+   "collar_02": {
+    "images": 24,
+    "collar_boxes": 15
+   },
+   "collar_03": {
+    "images": 24,
+    "collar_boxes": 13
+   },
+   "collar_04": {
+    "images": 24,
+    "collar_boxes": 15
+   },
+   "collar_05": {
+    "images": 24,
+    "collar_boxes": 17
+   },
+   "collar_labelled": {
+    "images": 21,
+    "collar_boxes": 19
+   }
+  }
+ },
+ "dropped": {
+  "images": 5,
+  "collar_boxes": 5,
+  "by_source": {
+   "collar_04": {
+    "images": 2,
+    "collar_boxes": 2
+   },
+   "collar_05": {
+    "images": 3,
+    "collar_boxes": 3
+   }
+  }
+ },
+ "val_frac": {
+  "images": 0.1489,
+  "by_source": {
+   "collar_01": 0.1364,
+   "collar_02": 0.1491,
+   "collar_03": 0.1472,
+   "collar_04": 0.1491,
+   "collar_05": 0.1509,
+   "collar_labelled": 0.15
+  }
+ },
+ "verification": {
+  "train_val_overlap": 0,
+  "gt_overlap_by_id": {
+   "train": 0,
+   "val": 0
+  },
+  "gt_overlap_by_md5": {
+   "train": 0,
+   "val": 0
+  },
+  "train_val_overlap_by_md5": 0,
+  "collar_boxes": {
+   "train": 453,
+   "val": 82,
+   "dropped": 5,
+   "total": 540
+  },
+  "timelines": {
+   "cam1": 52,
+   "cam2": 88,
+   "legacyA": 417,
+   "legacyB": 249
+  },
+  "val_to_nearest_train_same_timeline": {
+   "n": 120,
+   "min_s": 15.003,
+   "median_s": 50.008,
+   "n_within_2s": 0,
+   "n_within_5s": 0,
+   "n_within_10s": 0,
+   "n_within_15s": 0,
+   "n_within_30s": 17
+  },
+  "gt_to_nearest_labelled_same_timeline": {
+   "n": 200,
+   "min_s": 4.537,
+   "median_s": 6.043,
+   "n_within_2s": 0,
+   "n_within_5s": 42,
+   "n_within_10s": 138,
+   "n_within_15s": 156,
+   "n_within_30s": 181
+  },
+  "gt_to_nearest_train_same_timeline": {
+   "n": 200,
+   "min_s": 4.537,
+   "median_s": 9.995,
+   "n_within_2s": 0,
+   "n_within_5s": 34,
+   "n_within_10s": 117,
+   "n_within_15s": 135,
+   "n_within_30s": 160
+  },
+  "gt_to_nearest_labelled_by_source": {
+   "collar_01": {
+    "n": 6,
+    "min_s": 9.997,
+    "median_s": 9.999,
+    "n_within_2s": 0,
+    "n_within_5s": 0,
+    "n_within_10s": 4,
+    "n_within_15s": 4,
+    "n_within_30s": 5
+   },
+   "collar_02": {
+    "n": 39,
+    "min_s": 9.938,
+    "median_s": 10.007,
+    "n_within_2s": 0,
+    "n_within_5s": 0,
+    "n_within_10s": 16,
+    "n_within_15s": 22,
+    "n_within_30s": 27
+   },
+   "collar_03": {
+    "n": 37,
+    "min_s": 4.957,
+    "median_s": 9.988,
+    "n_within_2s": 0,
+    "n_within_5s": 11,
+    "n_within_10s": 25,
+    "n_within_15s": 28,
+    "n_within_30s": 35
+   },
+   "collar_04": {
+    "n": 39,
+    "min_s": 4.977,
+    "median_s": 5.003,
+    "n_within_2s": 0,
+    "n_within_5s": 16,
+    "n_within_10s": 32,
+    "n_within_15s": 34,
+    "n_within_30s": 38
+   },
+   "collar_05": {
+    "n": 41,
+    "min_s": 4.537,
+    "median_s": 5.004,
+    "n_within_2s": 0,
+    "n_within_5s": 15,
+    "n_within_10s": 31,
+    "n_within_15s": 35,
+    "n_within_30s": 38
+   },
+   "collar_labelled": {
+    "n": 38,
+    "min_s": 5.001,
+    "median_s": 5.037,
+    "n_within_2s": 0,
+    "n_within_5s": 0,
+    "n_within_10s": 30,
+    "n_within_15s": 33,
+    "n_within_30s": 38
+   }
+  },
+  "coco": {
+   "train": {
+    "images": 681,
+    "annotations": 453,
+    "collar": 453,
+    "categories": {
+     "1": "Manager_Collar",
+     "2": "Manager_ sleeve"
+    },
+    "all_files_exist": true
+   },
+   "val": {
+    "images": 120,
+    "annotations": 82,
+    "collar": 82,
+    "categories": {
+     "1": "Manager_Collar",
+     "2": "Manager_ sleeve"
+    },
+    "all_files_exist": true
+   },
+   "gt": {
+    "images": 200,
+    "annotations": 156,
+    "collar": 156,
+    "categories": {
+     "1": "Manager_Collar",
+     "2": "Manager_ sleeve"
+    },
+    "all_files_exist": true
+   }
+  }
+ }
+}
