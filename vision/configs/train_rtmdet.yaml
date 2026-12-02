@@ -1,6 +1,6 @@
 # Current collar RTMDet config: the ONLY file the RTMDet loop agent edits.
 # Every value must be in vision/configs/search_space_rtmdet.yaml (`search`). Change at most 1-2 values per run.
-model: rtmdet_s
+model: rtmdet_tiny
 imgsz: 640
 epochs: 100
 batch: 16

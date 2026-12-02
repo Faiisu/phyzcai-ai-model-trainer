@@ -102,3 +102,4 @@ Yardstick only (AGPL, not a reference for decisions): best_deploy = exp_07, val 
 | Run # | Run Name | Hypothesis / Change | model | imgsz | val P@0.4 | val R@0.4 | val F1 | val mAP50 | latency ms (e2e median) | VRAM MB | GT R@0.4 (report only) | Decision |
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | rtm_01 | rtm_01_a8e46fbd | baseline rtmdet_s@800, 100 ep, mixup 0.5, stage2 10 (best ep 86) | rtmdet_s | 800 | 0.913 | 0.890 | 0.901 | 0.900 | 13.01 (run 8.30) | 460 (peak 4824) | 0.974 | BASELINE / KEEP (TP/FP 73/7) |
+| rtm_02 | rtm_02_ad31d80d | imgsz 800->640 (best ep 90) | rtmdet_s | 640 | 0.921 | 0.854 | 0.886 | 0.854 | 9.54 (run 6.33); paired 9.48 vs 13.39 = -29 % | 456 (peak 4820) | 0.942 (GT P 0.930, 147/11) | KEEP (TP/FP 70/6, recall margin 4 boxes; <32 px 5/8) |
