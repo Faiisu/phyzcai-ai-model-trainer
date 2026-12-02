@@ -62,3 +62,31 @@ Deployment-phase notes:
 - Not tried / blocked: TensorRT EP (listed by onnxruntime-gpu, but no libnvinfer on the machine and no pip installs
   allowed); `gpu_mem_limit` (moot: steady 254 MB without it).
 - `load s` = InferenceSession creation; the CUDA graph is captured during the first (warm-up) runs, not included.
+
+## Accuracy tiers (user request 2026-12-02, after the loop; not loop rows)
+
+The user asked to retrain the exp_04 recipe and a yolo11s@640 middle tier with 120 epochs (configs
+`configs/exp04_120ep.yaml`, `configs/exp05_120ep.yaml`; `configs/train.yaml` still = exp_07). exp_10 and exp_11 trained
+in parallel (GPU 1 / GPU 0), so the run's own bench numbers are inflated: use the re-bench below.
+
+| Run | change | val P/R@0.4 | val TP/FP | val F1 | val mAP50 | GT P/R@0.4 (report only) | best_epoch |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| exp_10_22593a23 | exp_04 recipe (yolo11s@800), epochs 60 -> 120 | 0.959 / 0.854 | 70 / 3 | 0.903 | 0.913 | 0.920 / 0.955 | 104/120 |
+| exp_11_29be2540 | exp_05 recipe (yolo11s@640), epochs 60 -> 120 | 0.919 / 0.829 | 68 / 6 | 0.872 | 0.888 | 0.898 / 0.955 | 104/120 |
+
+Deploy builds (same recipe as best_deploy: `export_deploy.py --fuse-pre`, `cudnn_conv_use_max_workspace=0`,
+`enable_cuda_graph=1`, `--gpu-pre ort`), output `runs/deploy/tiers/`. Rect input for 1920x1080: 480x800 (800x450 + 15 px pad)
+and 384x640. Benchmark: GPU 0 idle (no training, llama-8000 stopped), 3 alternating rounds (ABCD, DCBA, ABCD), median
+of the per-process medians; SM clock 2325 MHz in every process. Absolute ms are higher than F1/F2 (2.63) due to the
+session; compare within this table.
+
+| tier | model | val P/R | val TP/FP | GT P/R | e2e ms | session.run ms | steady VRAM MB | peak VRAM MB |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| fast | best_deploy (exp_07, n, 384x640) | 0.932 / 0.829 | 68 / 5 | 0.918 / 0.865 | 3.11 | 1.81 | 254 | 254 |
+| middle | exp_11 deploy (s, 384x640) | 0.933 / 0.854 | 70 / 5 | 0.903 / 0.955 | 4.25 | 2.96 | 318 | 346 |
+| accurate | exp_10 deploy (s, 480x800) | 0.959 / 0.854 | 70 / 3 | 0.920 / 0.955 | 5.00 | 3.32 | 320 | 346 |
+| (ref) | exp_10 as trained (800x800, ORT defaults, CPU pre) | 0.959 / 0.854 | 70 / 3 | 0.920 / 0.955 | 13.07 | 8.15 | 714 | 9100 |
+
+Notes: the exp_11 rect build gains 2 val TP over its square 640x640 export (68/6 -> 70/5): the 16:9 rect input changes the
+letterbox, i.e. a real but small (2-box) difference within val noise. exp_10's rect build reproduces its square export
+exactly on val (70/3) and GT. exp_10 deploy is 2.6x faster than exp_10 as trained, steady VRAM -55 %, peak -96 %.

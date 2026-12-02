@@ -1,0 +1,12 @@
+# exp_05 recipe (yolo11s@640) retrained with 120 epochs: middle tier between exp_07 (n@640) and exp_04 (s@800). Requested by the user 2026-12-02.
+# Not the loop config: vision/configs/train.yaml stays the current best (exp_07).
+model: yolo11s
+imgsz: 640
+epochs: 120
+batch: 8
+lr0: 0.002
+mosaic: 0.5
+scale: 0.5
+copy_paste: 0.0
+close_mosaic: 10
+export_half: false
