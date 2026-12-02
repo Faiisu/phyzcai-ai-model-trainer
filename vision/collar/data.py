@@ -1,8 +1,8 @@
 """Dataset loading, leak-aware train/val split, and COCO export for mmdet.
 
-Source of truth for boxes is annotations.jsonl -> collar_boxes (pixel coords derived
-from bbox_norm). has_collar_bbox is missing on some rows, so it is never used.
-Every load is cross-checked against annotations_coco.json box counts.
+Source of truth for boxes is annotations.jsonl -> collar_boxes (bbox_px, else bbox_norm
+as normalized x1,y1,x2,y2). has_collar_bbox is missing on some rows, so it is never used.
+Every load cross-checks every box against annotations_coco.json (within 1.5 px).
 
 Timestamps (Sample.ts) are naive Asia/Bangkok local time: the row's ts_bkk field when
 present (newer camera captures), else parsed from the image filename. Both formats
@@ -68,16 +68,72 @@ def _short_source(s: str) -> str:
 
 
 def _box_px(b: dict, w: int, h: int) -> list:
-    """collar_boxes entries carry bbox_norm (YOLO cx,cy,w,h) and maybe pixel fields."""
-    if "bbox_xyxy" in b:
-        x1, y1, x2, y2 = b["bbox_xyxy"]
-    elif "bbox_norm" in b:
-        cx, cy, bw, bh = b["bbox_norm"]
-        x1, y1 = (cx - bw / 2) * w, (cy - bh / 2) * h
-        x2, y2 = (cx + bw / 2) * w, (cy + bh / 2) * h
+    """collar_boxes entry -> [x1, y1, x2, y2, cls] in pixels, clipped to the image.
+
+    bbox_px is pixel x1,y1,x2,y2; bbox_norm is NORMALIZED x1,y1,x2,y2 (not YOLO cx,cy,w,h:
+    bbox_norm * (W,H,W,H) == bbox_px == the COCO bbox for every row). load() cross-checks
+    every box against annotations_coco.json, so a wrong interpretation fails loudly.
+    """
+    if b.get("bbox_px") is not None:
+        x1, y1, x2, y2 = (float(v) for v in b["bbox_px"])
+    elif b.get("bbox_norm") is not None:
+        nx1, ny1, nx2, ny2 = b["bbox_norm"]
+        x1, y1, x2, y2 = nx1 * w, ny1 * h, nx2 * w, ny2 * h
     else:
         raise ValueError(f"box without coordinates: {b}")
-    return [max(0.0, x1), max(0.0, y1), min(w, x2), min(h, y2), int(b.get("class_id", 0))]
+    x1, x2 = min(max(0.0, x1), w), min(max(0.0, x2), w)
+    y1, y2 = min(max(0.0, y1), h), min(max(0.0, y2), h)
+    if x2 <= x1 or y2 <= y1:
+        raise ValueError(f"degenerate box after clipping: {b} (image {w}x{h})")
+    return [x1, y1, x2, y2, int(b.get("class_id", 0))]
+
+
+_BOX_TOL_PX = 1.5
+
+
+def _check_against_coco(dataset_dir: Path, samples: list[Sample]) -> None:
+    """Raise unless every image's boxes match annotations_coco.json within _BOX_TOL_PX.
+
+    COCO bbox is x,y,w,h; images map by file_name (basename); category_id 1 -> class 0,
+    2 -> class 1. Boxes are matched one-to-one per image (greedy, same class, smallest
+    max-coordinate difference).
+    """
+    coco = json.loads((dataset_dir / "annotations_coco.json").read_text())
+    n_coco, n_ours = len(coco["annotations"]), sum(len(s.boxes) for s in samples)
+    if len(coco["images"]) != len(samples) or n_coco != n_ours:
+        raise RuntimeError(f"{dataset_dir}: jsonl has {len(samples)} imgs/{n_ours} boxes, "
+                           f"coco has {len(coco['images'])} imgs/{n_coco} boxes")
+    id2name = {im["id"]: Path(im["file_name"]).name for im in coco["images"]}
+    if len(set(id2name.values())) != len(id2name):
+        raise RuntimeError(f"{dataset_dir}: duplicate file_name in annotations_coco.json")
+    coco_boxes = defaultdict(list)
+    for a in coco["annotations"]:
+        x, y, bw, bh = a["bbox"]
+        coco_boxes[id2name[a["image_id"]]].append([x, y, x + bw, y + bh, a["category_id"] - 1])
+    seen = set()
+    for s in samples:
+        name = s.image.name
+        if name in seen:
+            raise RuntimeError(f"{dataset_dir}: duplicate image in jsonl: {name}")
+        seen.add(name)
+        ref = list(coco_boxes.get(name, []))
+        if len(ref) != len(s.boxes):
+            raise RuntimeError(f"{dataset_dir}: {name}: {len(s.boxes)} boxes in jsonl, "
+                               f"{len(ref)} in coco")
+        for b in s.boxes:
+            cands = [(max(abs(p - q) for p, q in zip(b[:4], r[:4])), k)
+                     for k, r in enumerate(ref) if r[4] == b[4]]
+            if not cands:
+                raise RuntimeError(f"{dataset_dir}: {name}: no coco box of class {b[4]} for {b}")
+            d, k = min(cands)
+            if d > _BOX_TOL_PX:
+                raise RuntimeError(f"{dataset_dir}: {name}: box {[round(v, 1) for v in b[:4]]} "
+                                   f"differs from coco {ref[k][:4]} by {d:.1f} px")
+            ref.pop(k)
+    missing = set(id2name.values()) - seen
+    if missing:
+        raise RuntimeError(f"{dataset_dir}: {len(missing)} coco images not in jsonl, "
+                           f"e.g. {next(iter(missing))}")
 
 
 def load(dataset_dir: Path) -> list[Sample]:
@@ -93,13 +149,8 @@ def load(dataset_dir: Path) -> list[Sample]:
                 sample_id=r["sample_id"], image=img, width=w, height=h,
                 source=_short_source(r.get("source_dataset", "")),
                 camera=str(r.get("camera") or ""), ts=_row_ts(r, img.name), boxes=boxes))
-    # cross-check against the COCO file so a schema surprise fails loudly
-    coco = json.loads((dataset_dir / "annotations_coco.json").read_text())
-    n_coco = len(coco["annotations"])
-    n_ours = sum(len(s.boxes) for s in out)
-    if len(coco["images"]) != len(out) or n_coco != n_ours:
-        raise RuntimeError(f"{dataset_dir}: jsonl has {len(out)} imgs/{n_ours} boxes, "
-                           f"coco has {len(coco['images'])} imgs/{n_coco} boxes")
+    # cross-check every box against the COCO file so a schema surprise fails loudly
+    _check_against_coco(dataset_dir, out)
     missing = [s.image for s in out if not s.image.exists()]
     if missing:
         raise RuntimeError(f"{len(missing)} images missing, e.g. {missing[0]}")
