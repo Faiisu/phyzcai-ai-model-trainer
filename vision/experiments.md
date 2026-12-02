@@ -18,3 +18,23 @@ Latency column = the run's own `bench.e2e_median_ms`; decisions use `bench.paire
 | 7 | exp_07_998e4ea1 | yolo11n@640 epochs 60 -> 120 (early-stopped at 107, best_epoch 77; inference graph identical). Paired e2e ratio 0.965, vram_ratio 1.245 (488 vs 392). Interleaved re-bench x3: e2e 8.15/8.10/8.08 vs 7.97/8.16/8.07 ms; VRAM steady 392/488/392 vs 264/264/392 MB, i.e. steady VRAM of identical-shape graphs jumps in ~100 MB steps between sessions (cuDNN workspace choice) = noise, not model cost | yolo11n | 640 | false | 0.932 | 0.829 | 0.875 | 8.1 | 488 | 0.872 | KEEP (cost tie: same graph, e2e within ±5 %, VRAM diff is session noise; val F1 0.877 > 0.865, recall margin 2 boxes vs 1) |
 | 8 | exp_08_c70f2589 | export_half true on exp_07 training (reused). session.run 4.2 vs 4.8 ms (-12 %) but paired e2e 9.6 vs 8.0 ms (ratio 1.194, spread 9.9 %): the CPU-side uint8->fp16 input conversion costs more than the GPU saves at 640 and adds variance (same pattern as exp_02); val identical | yolo11n | 640 | true | 0.932 | 0.829 | 0.875 | 9.1 | 494 | 0.872 | REVERT (e2e +19 %) |
 | 9 | exp_09_157e796c | yolo11n@640/120ep mosaic 0.5 -> 1.0 (no inference change). Paired e2e ratio 1.005, vram_ratio 1.00; val +1 TP but +3 FP (<32: 3/8) | yolo11n | 640 | false | 0.896 | 0.841 | 0.871 | 8.2 | 392 | 0.910 | REVERT (cost tie; val F1 0.868 < 0.877) |
+
+## Deployment phase (no retraining, model = exp_07 weights)
+
+Same weights as exp_07_998e4ea1 (`runs/best/train/weights/best.pt`); only the ONNX export / ORT session /
+pre- and post-processing change. Driver: `vision/scripts/deploy_experiment.py` (candidate vs reference =
+the current kept deploy config): `eval.py --set val` for both (decision), `--set gt` for the candidate
+(report only), then `benchmark.py` on GPU 0 alternating cand/ref for 3 rounds (AB, BA, AB), each a fresh
+process. Cost columns = median of the 3 per-process medians, with spread = (max - min) / median, and the
+reference's numbers from the same session in brackets. "dets@0.4" compares the candidate's detections
+>= 0.4 on val with the reference's (count/labels per image and max box difference). Each row is an MLflow
+run `deploy_<name>` (tag `phase=deploy`). Outputs: `vision/runs/deploy/<name>/summary.json`.
+KEEP rule as in the loop (e2e >= 5 % lower, or tie and VRAM >= 10 % lower), plus: val TP/FP must not change.
+
+| # | change | val P | val R | TP/FP | e2e ms (median, spread) | session.run ms | steady VRAM MB | peak VRAM MB | load s | decision |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| D1a | ORT CUDA `cudnn_conv_algo_search=HEURISTIC` + `arena_extend_strategy=kSameAsRequested` (ref = exp_07 defaults: EXHAUSTIVE, kNextPowerOfTwo, max workspace) | 0.932 | 0.829 | 68/5 (ref 68/5; boxes differ <= 0.02 px) | 8.08, 1.4 % (ref 6.92, 0.6 %) | 4.79 (ref 3.66) | 486 x3 (ref 392 x3) | 486 (ref 2506) | 1.21 (ref 1.21) | REVERT (e2e +17 %, session.run +31 %: heuristic picks slower conv algos; steady VRAM higher) |
+| D1b | `cudnn_conv_algo_search=DEFAULT` + `kSameAsRequested` | 0.932 | 0.829 | 68/5 (ref 68/5; <= 0.02 px) | 8.21, 1.5 % (ref 6.90, 1.2 %) | 4.97 (ref 3.64) | 486 x3 (ref 490/488/392) | 486 (ref 2476) | 1.21 (ref 1.19) | REVERT (e2e +19 %) |
+| D1c | EXHAUSTIVE kept, `cudnn_conv_use_max_workspace=0` + `kSameAsRequested` | 0.932 | 0.829 | 68/5 (ref 68/5; <= 0.01 px) | 6.93, 0.6 % (ref 6.87, 1.3 %) | 3.59 (ref 3.60) | 288 x3 (ref 392 x3) | 290 (ref 2506) | 1.20 (ref 1.21) | superseded by D1e (same latency, steady 288 vs 264) |
+| D1d | `arena_extend_strategy=kSameAsRequested` only | 0.932 | 0.829 | 68/5 (ref 68/5; <= 0.01 px) | 6.92, 1.0 % (ref 6.94, 0.4 %) | 3.63 (ref 3.63) | 492 x3 (ref 392 x3) | 2478 (ref 2506) | 1.20 (ref 1.20) | REVERT (no gain: the load peak and the steady jumps come from the cuDNN max workspace, not the arena) |
+| D1e | `cudnn_conv_use_max_workspace=0` only (EXHAUSTIVE, default arena) | 0.932 | 0.829 | 68/5 (ref 68/5; <= 0.01 px) | 6.95, 1.7 % (ref 7.07, 2.1 %) | 3.61 (ref 3.76) | **264 x3** (ref 488/392/488) | **296** (ref 2474) | 1.21 (ref 1.20) | **KEEP** (latency tie, steady VRAM -46 % vs 488 / -33 % vs 392 and now stable, load-time peak -88 %; TP/FP unchanged) |
