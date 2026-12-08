@@ -22,3 +22,12 @@ mlartifacts/
 vision/models/**/*.onnx
 vision/models/**/*.pt
 vision/models/**/*.pth
+
+# KWS (audio keyword spotting) track (heavy, local only)
+.venv-kws
+kws/data
+kws/runs
+kws/cache
+*.wav
+*.flac
+*.mp3

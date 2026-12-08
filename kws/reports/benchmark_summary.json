@@ -1,0 +1,1998 @@
+[
+  {
+    "model_name": "openwakeword_head",
+    "display_name": "openWakeWord (Frozen Embed + GRU Head)",
+    "architecture_type": "Frozen Embedding + Custom Head",
+    "license": "Apache-2.0 (code & Google speech_embedding; custom head)",
+    "commercial_safe": true,
+    "primary_score": 0.6142,
+    "clip_metrics": {
+      "clip_accuracy": 0.8567,
+      "clip_macro_f1": 0.8576,
+      "clip_keyword_f1": 0.8676,
+      "clip_keyword_roc_auc": 0.9562,
+      "hard_neg_fpr": 0.15,
+      "pure_noise_fpr": 0.0278,
+      "subway_en_recall": 0.92,
+      "subway_th_recall": 0.7,
+      "per_class": {
+        "other": {
+          "precision": 0.7722,
+          "recall": 0.915,
+          "f1": 0.8375,
+          "roc_auc": 0.9219
+        },
+        "subway": {
+          "precision": 0.9257,
+          "recall": 0.81,
+          "f1": 0.864,
+          "roc_auc": 0.9595
+        },
+        "sawasdee": {
+          "precision": 0.8989,
+          "recall": 0.845,
+          "f1": 0.8711,
+          "roc_auc": 0.9528
+        }
+      },
+      "confusion_matrix": [
+        [
+          183,
+          4,
+          13
+        ],
+        [
+          32,
+          162,
+          6
+        ],
+        [
+          22,
+          9,
+          169
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00458",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9785,
+          "true_prob": 0.0103,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 14.06
+        },
+        {
+          "id": "test_00442",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9784,
+          "true_prob": 0.0106,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 18.12
+        },
+        {
+          "id": "test_00488",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9777,
+          "true_prob": 0.0102,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 7.08
+        },
+        {
+          "id": "test_00482",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9724,
+          "true_prob": 0.0151,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 11.16
+        },
+        {
+          "id": "test_00331",
+          "expected": "sawasdee",
+          "predicted": "subway",
+          "pred_prob": 0.97,
+          "true_prob": 0.0136,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสดีค่ะยินดีต้อนรับ",
+          "snr_db": 7.47
+        },
+        {
+          "id": "test_00397",
+          "expected": "sawasdee",
+          "predicted": "subway",
+          "pred_prob": 0.9685,
+          "true_prob": 0.013,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสดีค่ะยินดีต้อนรับ",
+          "snr_db": 11.58
+        },
+        {
+          "id": "test_00323",
+          "expected": "sawasdee",
+          "predicted": "other",
+          "pred_prob": 0.9677,
+          "true_prob": 0.0226,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "สวัสดีครับรับเครื่องดื่มไหม",
+          "snr_db": 19.95
+        },
+        {
+          "id": "test_00425",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9668,
+          "true_prob": 0.0176,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 17.7
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.2334,
+      "stream_recall_at_2fa_hr": 0.2334,
+      "stream_recall_at_4fa_hr": 0.4167,
+      "stream_mean_recall_0_6fa": 0.3709,
+      "stream_val_cal_recall": 0.2334,
+      "stream_val_cal_fa_hr": 0.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.975,
+          "val_calibrated_test_recall": 0.3667,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.3667,
+          "recall_at_2fa_hr": 0.3667,
+          "recall_at_4fa_hr": 0.3667,
+          "recall_at_6fa_hr": 0.7333,
+          "mean_recall_0_to_6_fa_hr": 0.4584
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.98,
+          "val_calibrated_test_recall": 0.1,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.1,
+          "recall_at_2fa_hr": 0.1,
+          "recall_at_4fa_hr": 0.4667,
+          "recall_at_6fa_hr": 0.4667,
+          "mean_recall_0_to_6_fa_hr": 0.2833
+        }
+      }
+    },
+    "resources": {
+      "total_params": 513628,
+      "trainable_params": 178628,
+      "onnx_size_mb": 2.992,
+      "onnx_note": "mel+embedding (2.303 MB) + head (0.689 MB)",
+      "pytorch_gpu_latency_ms": 1.524,
+      "ort_gpu_latency_ms": 1.877,
+      "ort_cpu_latency_ms": 25.34,
+      "rtf_at_250ms_stride_gpu": 0.0061
+    },
+    "train_stats": {
+      "train_time_sec": 10.94,
+      "peak_train_vram_gb": 0.052,
+      "best_epoch": 14,
+      "best_val_macro_f1": 0.8468,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8576,
+          "val_f1": 0.7396,
+          "val_acc": 0.7378
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.5988,
+          "val_f1": 0.8138,
+          "val_acc": 0.8111
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5015,
+          "val_f1": 0.8319,
+          "val_acc": 0.8333
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4513,
+          "val_f1": 0.7837,
+          "val_acc": 0.7889
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.4271,
+          "val_f1": 0.7836,
+          "val_acc": 0.78
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.4189,
+          "val_f1": 0.805,
+          "val_acc": 0.8044
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.3905,
+          "val_f1": 0.822,
+          "val_acc": 0.8222
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.3564,
+          "val_f1": 0.8245,
+          "val_acc": 0.8222
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.3411,
+          "val_f1": 0.809,
+          "val_acc": 0.8067
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.3386,
+          "val_f1": 0.7984,
+          "val_acc": 0.7978
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.3233,
+          "val_f1": 0.8294,
+          "val_acc": 0.8289
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.323,
+          "val_f1": 0.8375,
+          "val_acc": 0.8356
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.3014,
+          "val_f1": 0.8231,
+          "val_acc": 0.8222
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.2981,
+          "val_f1": 0.8468,
+          "val_acc": 0.8467
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.2922,
+          "val_f1": 0.8296,
+          "val_acc": 0.8289
+        },
+        {
+          "epoch": 16,
+          "train_loss": 0.2901,
+          "val_f1": 0.825,
+          "val_acc": 0.8244
+        },
+        {
+          "epoch": 17,
+          "train_loss": 0.2884,
+          "val_f1": 0.824,
+          "val_acc": 0.8244
+        },
+        {
+          "epoch": 18,
+          "train_loss": 0.2859,
+          "val_f1": 0.8291,
+          "val_acc": 0.8289
+        },
+        {
+          "epoch": 19,
+          "train_loss": 0.2762,
+          "val_f1": 0.8091,
+          "val_acc": 0.8089
+        },
+        {
+          "epoch": 20,
+          "train_loss": 0.2711,
+          "val_f1": 0.8287,
+          "val_acc": 0.8289
+        },
+        {
+          "epoch": 21,
+          "train_loss": 0.265,
+          "val_f1": 0.8314,
+          "val_acc": 0.8311
+        },
+        {
+          "epoch": 22,
+          "train_loss": 0.2686,
+          "val_f1": 0.8203,
+          "val_acc": 0.82
+        },
+        {
+          "epoch": 23,
+          "train_loss": 0.2653,
+          "val_f1": 0.8357,
+          "val_acc": 0.8356
+        },
+        {
+          "epoch": 24,
+          "train_loss": 0.2641,
+          "val_f1": 0.8224,
+          "val_acc": 0.8222
+        },
+        {
+          "epoch": 25,
+          "train_loss": 0.2611,
+          "val_f1": 0.8268,
+          "val_acc": 0.8267
+        },
+        {
+          "epoch": 26,
+          "train_loss": 0.2584,
+          "val_f1": 0.8179,
+          "val_acc": 0.8178
+        },
+        {
+          "epoch": 27,
+          "train_loss": 0.2552,
+          "val_f1": 0.8111,
+          "val_acc": 0.8111
+        },
+        {
+          "epoch": 28,
+          "train_loss": 0.2618,
+          "val_f1": 0.8202,
+          "val_acc": 0.82
+        },
+        {
+          "epoch": 29,
+          "train_loss": 0.2574,
+          "val_f1": 0.8202,
+          "val_acc": 0.82
+        },
+        {
+          "epoch": 30,
+          "train_loss": 0.2585,
+          "val_f1": 0.8202,
+          "val_acc": 0.82
+        }
+      ]
+    }
+  },
+  {
+    "model_name": "bc_resnet",
+    "display_name": "BC-ResNet-2 (End-to-End 2D/1D CNN)",
+    "architecture_type": "Lightweight CNN (From Scratch)",
+    "license": "MIT / Apache-2.0 (clean PyTorch)",
+    "commercial_safe": true,
+    "primary_score": 0.7213,
+    "clip_metrics": {
+      "clip_accuracy": 0.8367,
+      "clip_macro_f1": 0.8385,
+      "clip_keyword_f1": 0.8743,
+      "clip_keyword_roc_auc": 0.9623,
+      "hard_neg_fpr": 0.33,
+      "pure_noise_fpr": 0.0,
+      "subway_en_recall": 0.99,
+      "subway_th_recall": 0.72,
+      "per_class": {
+        "other": {
+          "precision": 0.7318,
+          "recall": 0.805,
+          "f1": 0.7667,
+          "roc_auc": 0.9091
+        },
+        "subway": {
+          "precision": 0.8906,
+          "recall": 0.855,
+          "f1": 0.8724,
+          "roc_auc": 0.9525
+        },
+        "sawasdee": {
+          "precision": 0.9043,
+          "recall": 0.85,
+          "f1": 0.8763,
+          "roc_auc": 0.972
+        }
+      },
+      "confusion_matrix": [
+        [
+          161,
+          21,
+          18
+        ],
+        [
+          29,
+          171,
+          0
+        ],
+        [
+          30,
+          0,
+          170
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00059",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9978,
+          "true_prob": 0.0009,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 3.1
+        },
+        {
+          "id": "test_00425",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9958,
+          "true_prob": 0.0037,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 17.7
+        },
+        {
+          "id": "test_00151",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9952,
+          "true_prob": 0.0034,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 10.8
+        },
+        {
+          "id": "test_00137",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9915,
+          "true_prob": 0.0016,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 6.57
+        },
+        {
+          "id": "test_00103",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9899,
+          "true_prob": 0.0015,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 5.12
+        },
+        {
+          "id": "test_00482",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9886,
+          "true_prob": 0.0073,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 11.16
+        },
+        {
+          "id": "test_00458",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9862,
+          "true_prob": 0.011,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 14.06
+        },
+        {
+          "id": "test_00021",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.982,
+          "true_prob": 0.0029,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 10.48
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.4334,
+      "stream_recall_at_2fa_hr": 0.6,
+      "stream_recall_at_4fa_hr": 0.65,
+      "stream_mean_recall_0_6fa": 0.6042,
+      "stream_val_cal_recall": 0.45,
+      "stream_val_cal_fa_hr": 1.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.995,
+          "val_calibrated_test_recall": 0.5,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.7667,
+          "recall_at_2fa_hr": 0.8,
+          "recall_at_4fa_hr": 0.9,
+          "recall_at_6fa_hr": 0.9,
+          "mean_recall_0_to_6_fa_hr": 0.8417
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.985,
+          "val_calibrated_test_recall": 0.4,
+          "val_calibrated_test_fa_hr": 2.0,
+          "val_calibrated_test_false_alarms": 1,
+          "recall_at_0fa_hr": 0.1,
+          "recall_at_2fa_hr": 0.4,
+          "recall_at_4fa_hr": 0.4,
+          "recall_at_6fa_hr": 0.5667,
+          "mean_recall_0_to_6_fa_hr": 0.3667
+        }
+      }
+    },
+    "resources": {
+      "total_params": 20459,
+      "trainable_params": 20459,
+      "onnx_size_mb": 1.201,
+      "onnx_note": "Single fused ONNX (raw 16kHz audio -> 3-class logits)",
+      "pytorch_gpu_latency_ms": 3.652,
+      "ort_gpu_latency_ms": 1.195,
+      "ort_cpu_latency_ms": 2.067,
+      "rtf_at_250ms_stride_gpu": 0.0146
+    },
+    "train_stats": {
+      "train_time_sec": 39.57,
+      "peak_train_vram_gb": 0.169,
+      "best_epoch": 22,
+      "best_val_macro_f1": 0.7886,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.0963,
+          "val_f1": 0.2619,
+          "val_acc": 0.3844
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.0642,
+          "val_f1": 0.3876,
+          "val_acc": 0.4378
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.9855,
+          "val_f1": 0.4258,
+          "val_acc": 0.4578
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.9196,
+          "val_f1": 0.5001,
+          "val_acc": 0.5156
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.8406,
+          "val_f1": 0.566,
+          "val_acc": 0.5822
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.763,
+          "val_f1": 0.5924,
+          "val_acc": 0.6133
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.7172,
+          "val_f1": 0.6209,
+          "val_acc": 0.6156
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.6445,
+          "val_f1": 0.7151,
+          "val_acc": 0.7222
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.6387,
+          "val_f1": 0.7174,
+          "val_acc": 0.7356
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.5954,
+          "val_f1": 0.7488,
+          "val_acc": 0.7533
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.582,
+          "val_f1": 0.7541,
+          "val_acc": 0.7511
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.5394,
+          "val_f1": 0.766,
+          "val_acc": 0.7622
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.526,
+          "val_f1": 0.6891,
+          "val_acc": 0.6911
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.4993,
+          "val_f1": 0.6649,
+          "val_acc": 0.6667
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.5046,
+          "val_f1": 0.7394,
+          "val_acc": 0.7356
+        },
+        {
+          "epoch": 16,
+          "train_loss": 0.4843,
+          "val_f1": 0.7613,
+          "val_acc": 0.7578
+        },
+        {
+          "epoch": 17,
+          "train_loss": 0.48,
+          "val_f1": 0.7862,
+          "val_acc": 0.7844
+        },
+        {
+          "epoch": 18,
+          "train_loss": 0.4606,
+          "val_f1": 0.7673,
+          "val_acc": 0.7644
+        },
+        {
+          "epoch": 19,
+          "train_loss": 0.4616,
+          "val_f1": 0.7508,
+          "val_acc": 0.7467
+        },
+        {
+          "epoch": 20,
+          "train_loss": 0.4411,
+          "val_f1": 0.7587,
+          "val_acc": 0.7533
+        },
+        {
+          "epoch": 21,
+          "train_loss": 0.4479,
+          "val_f1": 0.7422,
+          "val_acc": 0.7378
+        },
+        {
+          "epoch": 22,
+          "train_loss": 0.44,
+          "val_f1": 0.7886,
+          "val_acc": 0.7867
+        },
+        {
+          "epoch": 23,
+          "train_loss": 0.4196,
+          "val_f1": 0.7456,
+          "val_acc": 0.7422
+        },
+        {
+          "epoch": 24,
+          "train_loss": 0.4348,
+          "val_f1": 0.7641,
+          "val_acc": 0.76
+        },
+        {
+          "epoch": 25,
+          "train_loss": 0.4216,
+          "val_f1": 0.7647,
+          "val_acc": 0.76
+        },
+        {
+          "epoch": 26,
+          "train_loss": 0.416,
+          "val_f1": 0.7713,
+          "val_acc": 0.7667
+        },
+        {
+          "epoch": 27,
+          "train_loss": 0.4156,
+          "val_f1": 0.7862,
+          "val_acc": 0.7822
+        },
+        {
+          "epoch": 28,
+          "train_loss": 0.4129,
+          "val_f1": 0.7516,
+          "val_acc": 0.7467
+        },
+        {
+          "epoch": 29,
+          "train_loss": 0.4126,
+          "val_f1": 0.761,
+          "val_acc": 0.7556
+        },
+        {
+          "epoch": 30,
+          "train_loss": 0.4213,
+          "val_f1": 0.7666,
+          "val_acc": 0.7622
+        },
+        {
+          "epoch": 31,
+          "train_loss": 0.4121,
+          "val_f1": 0.773,
+          "val_acc": 0.7689
+        },
+        {
+          "epoch": 32,
+          "train_loss": 0.4117,
+          "val_f1": 0.7781,
+          "val_acc": 0.7733
+        },
+        {
+          "epoch": 33,
+          "train_loss": 0.3942,
+          "val_f1": 0.7761,
+          "val_acc": 0.7711
+        },
+        {
+          "epoch": 34,
+          "train_loss": 0.3894,
+          "val_f1": 0.7697,
+          "val_acc": 0.7644
+        },
+        {
+          "epoch": 35,
+          "train_loss": 0.403,
+          "val_f1": 0.7675,
+          "val_acc": 0.7622
+        }
+      ]
+    }
+  },
+  {
+    "model_name": "matchboxnet",
+    "display_name": "MatchboxNet-3x2x64 (1D SepConv CNN)",
+    "architecture_type": "Lightweight 1D CNN (From Scratch)",
+    "license": "Apache-2.0 / MIT (clean PyTorch)",
+    "commercial_safe": true,
+    "primary_score": 0.7696,
+    "clip_metrics": {
+      "clip_accuracy": 0.8983,
+      "clip_macro_f1": 0.8975,
+      "clip_keyword_f1": 0.9225,
+      "clip_keyword_roc_auc": 0.9808,
+      "hard_neg_fpr": 0.27,
+      "pure_noise_fpr": 0.0,
+      "subway_en_recall": 0.99,
+      "subway_th_recall": 0.85,
+      "per_class": {
+        "other": {
+          "precision": 0.877,
+          "recall": 0.82,
+          "f1": 0.8475,
+          "roc_auc": 0.9474
+        },
+        "subway": {
+          "precision": 0.8889,
+          "recall": 0.92,
+          "f1": 0.9042,
+          "roc_auc": 0.979
+        },
+        "sawasdee": {
+          "precision": 0.9272,
+          "recall": 0.955,
+          "f1": 0.9409,
+          "roc_auc": 0.9827
+        }
+      },
+      "confusion_matrix": [
+        [
+          164,
+          21,
+          15
+        ],
+        [
+          16,
+          184,
+          0
+        ],
+        [
+          7,
+          2,
+          191
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00442",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9871,
+          "true_prob": 0.0072,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 18.12
+        },
+        {
+          "id": "test_00466",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9845,
+          "true_prob": 0.0078,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "วันนี้อากาศดี",
+          "snr_db": 16.95
+        },
+        {
+          "id": "test_00425",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.984,
+          "true_prob": 0.0078,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 17.7
+        },
+        {
+          "id": "test_00482",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9831,
+          "true_prob": 0.0114,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 11.16
+        },
+        {
+          "id": "test_00488",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.979,
+          "true_prob": 0.0149,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 7.08
+        },
+        {
+          "id": "test_00507",
+          "expected": "other",
+          "predicted": "subway",
+          "pred_prob": 0.9731,
+          "true_prob": 0.0202,
+          "subtype": "general_speech",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "ไม่เอาซอสมะเขือเทศค่ะ",
+          "snr_db": 12.96
+        },
+        {
+          "id": "test_00491",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9695,
+          "true_prob": 0.0224,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "วันนี้อากาศดี",
+          "snr_db": 18.39
+        },
+        {
+          "id": "test_00549",
+          "expected": "other",
+          "predicted": "subway",
+          "pred_prob": 0.9688,
+          "true_prob": 0.0268,
+          "subtype": "general_speech",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "ไม่เอาซอสมะเขือเทศค่ะ",
+          "snr_db": 6.98
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.4167,
+      "stream_recall_at_2fa_hr": 0.5833,
+      "stream_recall_at_4fa_hr": 0.7333,
+      "stream_mean_recall_0_6fa": 0.6417,
+      "stream_val_cal_recall": 0.5667,
+      "stream_val_cal_fa_hr": 2.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.975,
+          "val_calibrated_test_recall": 0.5667,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.6667,
+          "recall_at_2fa_hr": 0.7333,
+          "recall_at_4fa_hr": 0.7667,
+          "recall_at_6fa_hr": 0.8667,
+          "mean_recall_0_to_6_fa_hr": 0.7584
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.975,
+          "val_calibrated_test_recall": 0.5667,
+          "val_calibrated_test_fa_hr": 4.0,
+          "val_calibrated_test_false_alarms": 2,
+          "recall_at_0fa_hr": 0.1667,
+          "recall_at_2fa_hr": 0.4333,
+          "recall_at_4fa_hr": 0.7,
+          "recall_at_6fa_hr": 0.8,
+          "mean_recall_0_to_6_fa_hr": 0.525
+        }
+      }
+    },
+    "resources": {
+      "total_params": 136707,
+      "trainable_params": 136707,
+      "onnx_size_mb": 1.573,
+      "onnx_note": "Single fused ONNX (raw 16kHz audio -> 3-class logits)",
+      "pytorch_gpu_latency_ms": 2.059,
+      "ort_gpu_latency_ms": 0.411,
+      "ort_cpu_latency_ms": 1.304,
+      "rtf_at_250ms_stride_gpu": 0.0082
+    },
+    "train_stats": {
+      "train_time_sec": 28.69,
+      "peak_train_vram_gb": 0.08,
+      "best_epoch": 23,
+      "best_val_macro_f1": 0.8949,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.9802,
+          "val_f1": 0.4828,
+          "val_acc": 0.5333
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.6982,
+          "val_f1": 0.7478,
+          "val_acc": 0.7622
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.601,
+          "val_f1": 0.7281,
+          "val_acc": 0.7467
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.5665,
+          "val_f1": 0.7974,
+          "val_acc": 0.7956
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.5322,
+          "val_f1": 0.8032,
+          "val_acc": 0.8
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.4913,
+          "val_f1": 0.8154,
+          "val_acc": 0.8133
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.4789,
+          "val_f1": 0.8277,
+          "val_acc": 0.8244
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.465,
+          "val_f1": 0.7967,
+          "val_acc": 0.8044
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.4437,
+          "val_f1": 0.808,
+          "val_acc": 0.8044
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.4256,
+          "val_f1": 0.7979,
+          "val_acc": 0.7956
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.4121,
+          "val_f1": 0.8382,
+          "val_acc": 0.84
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.4025,
+          "val_f1": 0.8797,
+          "val_acc": 0.88
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.407,
+          "val_f1": 0.8397,
+          "val_acc": 0.84
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.3846,
+          "val_f1": 0.87,
+          "val_acc": 0.8711
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.3938,
+          "val_f1": 0.8592,
+          "val_acc": 0.8578
+        },
+        {
+          "epoch": 16,
+          "train_loss": 0.3765,
+          "val_f1": 0.8271,
+          "val_acc": 0.8267
+        },
+        {
+          "epoch": 17,
+          "train_loss": 0.3519,
+          "val_f1": 0.8601,
+          "val_acc": 0.8622
+        },
+        {
+          "epoch": 18,
+          "train_loss": 0.3743,
+          "val_f1": 0.8579,
+          "val_acc": 0.8578
+        },
+        {
+          "epoch": 19,
+          "train_loss": 0.352,
+          "val_f1": 0.8332,
+          "val_acc": 0.8311
+        },
+        {
+          "epoch": 20,
+          "train_loss": 0.3372,
+          "val_f1": 0.8425,
+          "val_acc": 0.8422
+        },
+        {
+          "epoch": 21,
+          "train_loss": 0.3389,
+          "val_f1": 0.8755,
+          "val_acc": 0.8756
+        },
+        {
+          "epoch": 22,
+          "train_loss": 0.324,
+          "val_f1": 0.8765,
+          "val_acc": 0.8756
+        },
+        {
+          "epoch": 23,
+          "train_loss": 0.3262,
+          "val_f1": 0.8949,
+          "val_acc": 0.8956
+        },
+        {
+          "epoch": 24,
+          "train_loss": 0.3174,
+          "val_f1": 0.8853,
+          "val_acc": 0.8844
+        },
+        {
+          "epoch": 25,
+          "train_loss": 0.3129,
+          "val_f1": 0.8713,
+          "val_acc": 0.8689
+        },
+        {
+          "epoch": 26,
+          "train_loss": 0.3186,
+          "val_f1": 0.8836,
+          "val_acc": 0.8822
+        },
+        {
+          "epoch": 27,
+          "train_loss": 0.3131,
+          "val_f1": 0.8728,
+          "val_acc": 0.8711
+        },
+        {
+          "epoch": 28,
+          "train_loss": 0.3234,
+          "val_f1": 0.8503,
+          "val_acc": 0.8467
+        },
+        {
+          "epoch": 29,
+          "train_loss": 0.2986,
+          "val_f1": 0.8772,
+          "val_acc": 0.8756
+        },
+        {
+          "epoch": 30,
+          "train_loss": 0.2944,
+          "val_f1": 0.8772,
+          "val_acc": 0.8756
+        },
+        {
+          "epoch": 31,
+          "train_loss": 0.2899,
+          "val_f1": 0.8755,
+          "val_acc": 0.8733
+        },
+        {
+          "epoch": 32,
+          "train_loss": 0.2953,
+          "val_f1": 0.8775,
+          "val_acc": 0.8756
+        },
+        {
+          "epoch": 33,
+          "train_loss": 0.2912,
+          "val_f1": 0.8798,
+          "val_acc": 0.8778
+        },
+        {
+          "epoch": 34,
+          "train_loss": 0.2901,
+          "val_f1": 0.8798,
+          "val_acc": 0.8778
+        },
+        {
+          "epoch": 35,
+          "train_loss": 0.2887,
+          "val_f1": 0.8736,
+          "val_acc": 0.8711
+        }
+      ]
+    }
+  },
+  {
+    "model_name": "whisper_tiny_kws",
+    "display_name": "Whisper-tiny Encoder + KWS Head",
+    "architecture_type": "Pretrained Multilingual Audio Encoder",
+    "license": "MIT (openai/whisper-tiny)",
+    "commercial_safe": true,
+    "primary_score": 0.6401,
+    "clip_metrics": {
+      "clip_accuracy": 0.93,
+      "clip_macro_f1": 0.9304,
+      "clip_keyword_f1": 0.9468,
+      "clip_keyword_roc_auc": 0.9889,
+      "hard_neg_fpr": 0.16,
+      "pure_noise_fpr": 0.0,
+      "subway_en_recall": 1.0,
+      "subway_th_recall": 0.89,
+      "per_class": {
+        "other": {
+          "precision": 0.8762,
+          "recall": 0.92,
+          "f1": 0.8976,
+          "roc_auc": 0.9701
+        },
+        "subway": {
+          "precision": 0.9643,
+          "recall": 0.945,
+          "f1": 0.9545,
+          "roc_auc": 0.991
+        },
+        "sawasdee": {
+          "precision": 0.9536,
+          "recall": 0.925,
+          "f1": 0.9391,
+          "roc_auc": 0.9868
+        }
+      },
+      "confusion_matrix": [
+        [
+          184,
+          7,
+          9
+        ],
+        [
+          11,
+          189,
+          0
+        ],
+        [
+          15,
+          0,
+          185
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00482",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9767,
+          "true_prob": 0.0113,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 11.16
+        },
+        {
+          "id": "test_00488",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9732,
+          "true_prob": 0.014,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 7.08
+        },
+        {
+          "id": "test_00458",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9651,
+          "true_prob": 0.0177,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 14.06
+        },
+        {
+          "id": "test_00115",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9644,
+          "true_prob": 0.0211,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 17.66
+        },
+        {
+          "id": "test_00442",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9622,
+          "true_prob": 0.0206,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 18.12
+        },
+        {
+          "id": "test_00425",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9608,
+          "true_prob": 0.0209,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 17.7
+        },
+        {
+          "id": "test_00037",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9594,
+          "true_prob": 0.022,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 9.4
+        },
+        {
+          "id": "test_00183",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 0.9496,
+          "true_prob": 0.031,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 3.87
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.2167,
+      "stream_recall_at_2fa_hr": 0.2167,
+      "stream_recall_at_4fa_hr": 0.4833,
+      "stream_mean_recall_0_6fa": 0.3499,
+      "stream_val_cal_recall": 0.2,
+      "stream_val_cal_fa_hr": 0.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.995,
+          "val_calibrated_test_recall": 0.0,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.0333,
+          "recall_at_2fa_hr": 0.0333,
+          "recall_at_4fa_hr": 0.0333,
+          "recall_at_6fa_hr": 0.0333,
+          "mean_recall_0_to_6_fa_hr": 0.0333
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.97,
+          "val_calibrated_test_recall": 0.4,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.4,
+          "recall_at_2fa_hr": 0.4,
+          "recall_at_4fa_hr": 0.9333,
+          "recall_at_6fa_hr": 0.9333,
+          "mean_recall_0_to_6_fa_hr": 0.6666
+        }
+      }
+    },
+    "resources": {
+      "total_params": 8357764,
+      "trainable_params": 8357764,
+      "onnx_size_mb": 32.618,
+      "onnx_note": "Single fused ONNX (raw 16kHz audio -> 3-class logits)",
+      "pytorch_gpu_latency_ms": 3.566,
+      "ort_gpu_latency_ms": 1.066,
+      "ort_cpu_latency_ms": 7.433,
+      "rtf_at_250ms_stride_gpu": 0.0143
+    },
+    "train_stats": {
+      "train_time_sec": 30.74,
+      "peak_train_vram_gb": 0.387,
+      "best_epoch": 12,
+      "best_val_macro_f1": 0.9294,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.605,
+          "val_f1": 0.8548,
+          "val_acc": 0.8556
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.4049,
+          "val_f1": 0.8519,
+          "val_acc": 0.8511
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.3522,
+          "val_f1": 0.8562,
+          "val_acc": 0.8556
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.322,
+          "val_f1": 0.8773,
+          "val_acc": 0.8778
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2996,
+          "val_f1": 0.8676,
+          "val_acc": 0.8667
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.293,
+          "val_f1": 0.8935,
+          "val_acc": 0.8933
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.2795,
+          "val_f1": 0.8981,
+          "val_acc": 0.8978
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.2679,
+          "val_f1": 0.8998,
+          "val_acc": 0.8978
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.2677,
+          "val_f1": 0.9159,
+          "val_acc": 0.9156
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.2434,
+          "val_f1": 0.9182,
+          "val_acc": 0.9178
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.2388,
+          "val_f1": 0.8975,
+          "val_acc": 0.8956
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.2301,
+          "val_f1": 0.9294,
+          "val_acc": 0.9289
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.2259,
+          "val_f1": 0.923,
+          "val_acc": 0.9222
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.2218,
+          "val_f1": 0.9227,
+          "val_acc": 0.9222
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.2236,
+          "val_f1": 0.9294,
+          "val_acc": 0.9289
+        }
+      ]
+    }
+  },
+  {
+    "model_name": "distilhubert_kws",
+    "display_name": "DistilHuBERT + KWS Head",
+    "architecture_type": "Pretrained SSL Waveform Encoder",
+    "license": "Apache-2.0 (ntu-spml/distilhubert)",
+    "commercial_safe": true,
+    "primary_score": 0.5156,
+    "clip_metrics": {
+      "clip_accuracy": 0.905,
+      "clip_macro_f1": 0.9062,
+      "clip_keyword_f1": 0.9264,
+      "clip_keyword_roc_auc": 0.9793,
+      "hard_neg_fpr": 0.15,
+      "pure_noise_fpr": 0.0,
+      "subway_en_recall": 0.99,
+      "subway_th_recall": 0.85,
+      "per_class": {
+        "other": {
+          "precision": 0.8178,
+          "recall": 0.92,
+          "f1": 0.8659,
+          "roc_auc": 0.9643
+        },
+        "subway": {
+          "precision": 0.9787,
+          "recall": 0.92,
+          "f1": 0.9485,
+          "roc_auc": 0.9843
+        },
+        "sawasdee": {
+          "precision": 0.9358,
+          "recall": 0.875,
+          "f1": 0.9044,
+          "roc_auc": 0.9743
+        }
+      },
+      "confusion_matrix": [
+        [
+          184,
+          4,
+          12
+        ],
+        [
+          16,
+          184,
+          0
+        ],
+        [
+          25,
+          0,
+          175
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00208",
+          "expected": "sawasdee",
+          "predicted": "other",
+          "pred_prob": 0.9746,
+          "true_prob": 0.0124,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "สวัสดีครับ",
+          "snr_db": 5.83
+        },
+        {
+          "id": "test_00425",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.974,
+          "true_prob": 0.0126,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 17.7
+        },
+        {
+          "id": "test_00367",
+          "expected": "sawasdee",
+          "predicted": "other",
+          "pred_prob": 0.9729,
+          "true_prob": 0.0157,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "สวัสดีครับ",
+          "snr_db": 5.17
+        },
+        {
+          "id": "test_00442",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9726,
+          "true_prob": 0.0122,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 18.12
+        },
+        {
+          "id": "test_00457",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9711,
+          "true_prob": 0.0172,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "วันนี้อากาศดี",
+          "snr_db": 7.71
+        },
+        {
+          "id": "test_00458",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9703,
+          "true_prob": 0.0166,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "สวัสติ",
+          "snr_db": 14.06
+        },
+        {
+          "id": "test_00264",
+          "expected": "sawasdee",
+          "predicted": "other",
+          "pred_prob": 0.9702,
+          "true_prob": 0.0145,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "สวัสดีครับ",
+          "snr_db": 15.28
+        },
+        {
+          "id": "test_00466",
+          "expected": "other",
+          "predicted": "sawasdee",
+          "pred_prob": 0.9701,
+          "true_prob": 0.0171,
+          "subtype": "hard_negative",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "วันนี้อากาศดี",
+          "snr_db": 16.95
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.0,
+      "stream_recall_at_2fa_hr": 0.1667,
+      "stream_recall_at_4fa_hr": 0.1667,
+      "stream_mean_recall_0_6fa": 0.125,
+      "stream_val_cal_recall": 0.0667,
+      "stream_val_cal_fa_hr": 1.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.975,
+          "val_calibrated_test_recall": 0.1333,
+          "val_calibrated_test_fa_hr": 2.0,
+          "val_calibrated_test_false_alarms": 1,
+          "recall_at_0fa_hr": 0.0,
+          "recall_at_2fa_hr": 0.1333,
+          "recall_at_4fa_hr": 0.1333,
+          "recall_at_6fa_hr": 0.1333,
+          "mean_recall_0_to_6_fa_hr": 0.1
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.995,
+          "val_calibrated_test_recall": 0.0,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.0,
+          "recall_at_2fa_hr": 0.2,
+          "recall_at_4fa_hr": 0.2,
+          "recall_at_6fa_hr": 0.2,
+          "mean_recall_0_to_6_fa_hr": 0.15
+        }
+      }
+    },
+    "resources": {
+      "total_params": 23724679,
+      "trainable_params": 23724679,
+      "onnx_size_mb": 90.565,
+      "onnx_note": "Single fused ONNX (raw 16kHz audio -> 3-class logits)",
+      "pytorch_gpu_latency_ms": 2.953,
+      "ort_gpu_latency_ms": 1.991,
+      "ort_cpu_latency_ms": 54.721,
+      "rtf_at_250ms_stride_gpu": 0.0118
+    },
+    "train_stats": {
+      "train_time_sec": 132.03,
+      "peak_train_vram_gb": 1.695,
+      "best_epoch": 12,
+      "best_val_macro_f1": 0.8964,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.6255,
+          "val_f1": 0.8235,
+          "val_acc": 0.82
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.3166,
+          "val_f1": 0.8636,
+          "val_acc": 0.8644
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.2746,
+          "val_f1": 0.8801,
+          "val_acc": 0.88
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.2568,
+          "val_f1": 0.8895,
+          "val_acc": 0.8889
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2366,
+          "val_f1": 0.8716,
+          "val_acc": 0.8711
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.2317,
+          "val_f1": 0.8887,
+          "val_acc": 0.8889
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.2195,
+          "val_f1": 0.8828,
+          "val_acc": 0.8822
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.2223,
+          "val_f1": 0.8914,
+          "val_acc": 0.8911
+        },
+        {
+          "epoch": 9,
+          "train_loss": 0.2212,
+          "val_f1": 0.8949,
+          "val_acc": 0.8933
+        },
+        {
+          "epoch": 10,
+          "train_loss": 0.2114,
+          "val_f1": 0.8963,
+          "val_acc": 0.8956
+        },
+        {
+          "epoch": 11,
+          "train_loss": 0.209,
+          "val_f1": 0.8924,
+          "val_acc": 0.8911
+        },
+        {
+          "epoch": 12,
+          "train_loss": 0.2066,
+          "val_f1": 0.8964,
+          "val_acc": 0.8956
+        },
+        {
+          "epoch": 13,
+          "train_loss": 0.2024,
+          "val_f1": 0.896,
+          "val_acc": 0.8956
+        },
+        {
+          "epoch": 14,
+          "train_loss": 0.1984,
+          "val_f1": 0.8942,
+          "val_acc": 0.8933
+        },
+        {
+          "epoch": 15,
+          "train_loss": 0.1984,
+          "val_f1": 0.8942,
+          "val_acc": 0.8933
+        }
+      ]
+    }
+  },
+  {
+    "model_name": "whisper_tiny_asr",
+    "display_name": "Whisper-tiny Full ASR + Fuzzy Match",
+    "architecture_type": "Full Autoregressive ASR Baseline",
+    "license": "MIT (openai/whisper-tiny)",
+    "commercial_safe": true,
+    "primary_score": 0.34,
+    "clip_metrics": {
+      "clip_accuracy": 0.5683,
+      "clip_macro_f1": 0.5467,
+      "clip_keyword_f1": 0.5171,
+      "clip_keyword_roc_auc": 0.7122,
+      "hard_neg_fpr": 0.01,
+      "pure_noise_fpr": 0.0,
+      "subway_en_recall": 0.79,
+      "subway_th_recall": 0.09,
+      "per_class": {
+        "other": {
+          "precision": 0.4354,
+          "recall": 0.995,
+          "f1": 0.6058,
+          "roc_auc": 0.6888
+        },
+        "subway": {
+          "precision": 0.9888,
+          "recall": 0.44,
+          "f1": 0.609,
+          "roc_auc": 0.794
+        },
+        "sawasdee": {
+          "precision": 1.0,
+          "recall": 0.27,
+          "f1": 0.4252,
+          "roc_auc": 0.6303
+        }
+      },
+      "confusion_matrix": [
+        [
+          199,
+          1,
+          0
+        ],
+        [
+          112,
+          88,
+          0
+        ],
+        [
+          146,
+          0,
+          54
+        ]
+      ],
+      "worst_errors": [
+        {
+          "id": "test_00001",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "มาทานซับเวย์กัน",
+          "snr_db": 19.08
+        },
+        {
+          "id": "test_00003",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "มาทานซับเวย์กัน",
+          "snr_db": 7.63
+        },
+        {
+          "id": "test_00009",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์เปิดแล้วค่ะ",
+          "snr_db": 11.27
+        },
+        {
+          "id": "test_00011",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_phrase",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "ซับเวย์เปิดแล้วค่ะ",
+          "snr_db": 40.0
+        },
+        {
+          "id": "test_00016",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_phrase",
+          "lang": "en",
+          "speaker": "am_eric",
+          "text": "hi subway",
+          "snr_db": 4.61
+        },
+        {
+          "id": "test_00017",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_m_2",
+          "text": "ซับเวย์ครับ",
+          "snr_db": 7.22
+        },
+        {
+          "id": "test_00019",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์",
+          "snr_db": 17.76
+        },
+        {
+          "id": "test_00031",
+          "expected": "subway",
+          "predicted": "other",
+          "pred_prob": 1.0,
+          "true_prob": 0.0,
+          "subtype": "positive_isolated",
+          "lang": "th",
+          "speaker": "th_f_2",
+          "text": "ซับเวย์ครับ",
+          "snr_db": 7.89
+        }
+      ]
+    },
+    "stream_metrics": {
+      "stream_recall_at_0fa_hr": 0.1333,
+      "stream_recall_at_2fa_hr": 0.1333,
+      "stream_recall_at_4fa_hr": 0.1333,
+      "stream_mean_recall_0_6fa": 0.1333,
+      "stream_val_cal_recall": 0.35,
+      "stream_val_cal_fa_hr": 6.0,
+      "per_keyword": {
+        "subway": {
+          "val_calibrated_threshold": 0.995,
+          "val_calibrated_test_recall": 0.4333,
+          "val_calibrated_test_fa_hr": 12.0,
+          "val_calibrated_test_false_alarms": 6,
+          "recall_at_0fa_hr": 0.0,
+          "recall_at_2fa_hr": 0.0,
+          "recall_at_4fa_hr": 0.0,
+          "recall_at_6fa_hr": 0.0,
+          "mean_recall_0_to_6_fa_hr": 0.0
+        },
+        "sawasdee": {
+          "val_calibrated_threshold": 0.775,
+          "val_calibrated_test_recall": 0.2667,
+          "val_calibrated_test_fa_hr": 0.0,
+          "val_calibrated_test_false_alarms": 0,
+          "recall_at_0fa_hr": 0.2667,
+          "recall_at_2fa_hr": 0.2667,
+          "recall_at_4fa_hr": 0.2667,
+          "recall_at_6fa_hr": 0.2667,
+          "mean_recall_0_to_6_fa_hr": 0.2667
+        }
+      }
+    },
+    "resources": {
+      "total_params": 37760640,
+      "trainable_params": 0,
+      "onnx_size_mb": 72.02,
+      "onnx_note": "Full Seq2Seq bf16 weights (autoregressive generate)",
+      "pytorch_gpu_latency_ms": 43.286,
+      "ort_gpu_latency_ms": null,
+      "ort_cpu_latency_ms": null,
+      "rtf_at_250ms_stride_gpu": 0.1731
+    },
+    "train_stats": {
+      "train_time_sec": 0.0,
+      "peak_train_vram_gb": 0.403,
+      "best_epoch": 0,
+      "best_val_macro_f1": 0.5486
+    }
+  }
+]

@@ -1,0 +1,695 @@
+{
+  "gt_stats": {
+    "total_utterances": 1054,
+    "total_minutes": 25.87,
+    "exact_subway_sawasdee_ka": 58,
+    "has_subway": 59,
+    "has_sawasdee": 67,
+    "has_any_keyword": 67,
+    "non_keyword_other": 987
+  },
+  "results": [
+    {
+      "model_name": "whisper_tiny_kws",
+      "eval_sec": 1.1,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.7179,
+        "pr_auc": 0.3087,
+        "default_thr": 0.5,
+        "default_tp": 31,
+        "default_fp": 143,
+        "default_recall": 0.4627,
+        "default_precision": 0.1782,
+        "default_f1": 0.2573,
+        "best_f1": {
+          "thr": 0.9356,
+          "f1": 0.3279,
+          "precision": 0.3636,
+          "recall": 0.2985,
+          "tp": 20,
+          "fp": 35
+        },
+        "recall_at_1pct_fpr": 0.1642,
+        "hits_at_1pct_fpr": 11,
+        "fp_at_1pct_fpr": 6,
+        "recall_at_5pct_fpr": 0.3134,
+        "hits_at_5pct_fpr": 21,
+        "fp_at_5pct_fpr": 42
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.7542,
+        "pr_auc": 0.3439,
+        "default_thr": 0.5,
+        "default_tp": 28,
+        "default_fp": 110,
+        "default_recall": 0.4746,
+        "default_precision": 0.2029,
+        "default_f1": 0.2843,
+        "best_f1": {
+          "thr": 0.891,
+          "f1": 0.3652,
+          "precision": 0.375,
+          "recall": 0.3559,
+          "tp": 21,
+          "fp": 35
+        },
+        "recall_at_1pct_fpr": 0.2203,
+        "hits_at_1pct_fpr": 13,
+        "fp_at_1pct_fpr": 9,
+        "recall_at_5pct_fpr": 0.3729,
+        "hits_at_5pct_fpr": 22,
+        "fp_at_5pct_fpr": 46
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.4377,
+        "pr_auc": 0.0543,
+        "default_thr": 0.5,
+        "default_tp": 0,
+        "default_fp": 14,
+        "default_recall": 0.0,
+        "default_precision": 0.0,
+        "default_f1": 0.0,
+        "best_f1": {
+          "thr": 0.0081,
+          "f1": 0.1195,
+          "precision": 0.0636,
+          "recall": 1.0,
+          "tp": 67,
+          "fp": 987
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0299,
+        "hits_at_5pct_fpr": 2,
+        "fp_at_5pct_fpr": 33
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 29,
+        "default_0.5_subway": 28,
+        "default_0.5_sawasdee": 0,
+        "best_f1_thr_any_kw": 20,
+        "best_f1_thr": 0.9356
+      }
+    },
+    {
+      "model_name": "distilhubert_kws",
+      "eval_sec": 1.96,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.6654,
+        "pr_auc": 0.2357,
+        "default_thr": 0.5,
+        "default_tp": 27,
+        "default_fp": 136,
+        "default_recall": 0.403,
+        "default_precision": 0.1656,
+        "default_f1": 0.2348,
+        "best_f1": {
+          "thr": 0.9739,
+          "f1": 0.3206,
+          "precision": 0.3281,
+          "recall": 0.3134,
+          "tp": 21,
+          "fp": 43
+        },
+        "recall_at_1pct_fpr": 0.194,
+        "hits_at_1pct_fpr": 13,
+        "fp_at_1pct_fpr": 9,
+        "recall_at_5pct_fpr": 0.3134,
+        "hits_at_5pct_fpr": 21,
+        "fp_at_5pct_fpr": 43
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.7421,
+        "pr_auc": 0.2786,
+        "default_thr": 0.5,
+        "default_tp": 25,
+        "default_fp": 102,
+        "default_recall": 0.4237,
+        "default_precision": 0.1969,
+        "default_f1": 0.2688,
+        "best_f1": {
+          "thr": 0.9653,
+          "f1": 0.3619,
+          "precision": 0.413,
+          "recall": 0.322,
+          "tp": 19,
+          "fp": 27
+        },
+        "recall_at_1pct_fpr": 0.2203,
+        "hits_at_1pct_fpr": 13,
+        "fp_at_1pct_fpr": 9,
+        "recall_at_5pct_fpr": 0.3729,
+        "hits_at_5pct_fpr": 22,
+        "fp_at_5pct_fpr": 47
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.228,
+        "pr_auc": 0.0386,
+        "default_thr": 0.5,
+        "default_tp": 0,
+        "default_fp": 35,
+        "default_recall": 0.0,
+        "default_precision": 0.0,
+        "default_f1": 0.0,
+        "best_f1": {
+          "thr": 0.0072,
+          "f1": 0.1195,
+          "precision": 0.0636,
+          "recall": 1.0,
+          "tp": 67,
+          "fp": 987
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0,
+        "hits_at_5pct_fpr": 0,
+        "fp_at_5pct_fpr": 0
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 25,
+        "default_0.5_subway": 25,
+        "default_0.5_sawasdee": 0,
+        "best_f1_thr_any_kw": 21,
+        "best_f1_thr": 0.9739
+      }
+    },
+    {
+      "model_name": "whisper_tiny_asr",
+      "eval_sec": 21.27,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.5901,
+        "pr_auc": 0.1691,
+        "default_thr": 0.5,
+        "default_tp": 6,
+        "default_fp": 1,
+        "default_recall": 0.0896,
+        "default_precision": 0.8571,
+        "default_f1": 0.1622,
+        "best_f1": {
+          "thr": 0.01,
+          "f1": 0.2,
+          "precision": 0.1593,
+          "recall": 0.2687,
+          "tp": 18,
+          "fp": 95
+        },
+        "recall_at_1pct_fpr": 0.1045,
+        "hits_at_1pct_fpr": 7,
+        "fp_at_1pct_fpr": 4,
+        "recall_at_5pct_fpr": 0.1791,
+        "hits_at_5pct_fpr": 12,
+        "fp_at_5pct_fpr": 48
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.5764,
+        "pr_auc": 0.1148,
+        "default_thr": 0.5,
+        "default_tp": 4,
+        "default_fp": 1,
+        "default_recall": 0.0678,
+        "default_precision": 0.8,
+        "default_f1": 0.125,
+        "best_f1": {
+          "thr": 0.01,
+          "f1": 0.1884,
+          "precision": 0.1646,
+          "recall": 0.2203,
+          "tp": 13,
+          "fp": 66
+        },
+        "recall_at_1pct_fpr": 0.0678,
+        "hits_at_1pct_fpr": 4,
+        "fp_at_1pct_fpr": 1,
+        "recall_at_5pct_fpr": 0.1017,
+        "hits_at_5pct_fpr": 6,
+        "fp_at_5pct_fpr": 31
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.5495,
+        "pr_auc": 0.1215,
+        "default_thr": 0.5,
+        "default_tp": 2,
+        "default_fp": 0,
+        "default_recall": 0.0299,
+        "default_precision": 1.0,
+        "default_f1": 0.058,
+        "best_f1": {
+          "thr": 0.01,
+          "f1": 0.1607,
+          "precision": 0.2,
+          "recall": 0.1343,
+          "tp": 9,
+          "fp": 36
+        },
+        "recall_at_1pct_fpr": 0.0746,
+        "hits_at_1pct_fpr": 5,
+        "fp_at_1pct_fpr": 3,
+        "recall_at_5pct_fpr": 0.1343,
+        "hits_at_5pct_fpr": 9,
+        "fp_at_5pct_fpr": 36
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 6,
+        "default_0.5_subway": 4,
+        "default_0.5_sawasdee": 2,
+        "best_f1_thr_any_kw": 16,
+        "best_f1_thr": 0.01
+      }
+    },
+    {
+      "model_name": "openwakeword_head",
+      "eval_sec": 1.67,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.6882,
+        "pr_auc": 0.1058,
+        "default_thr": 0.5,
+        "default_tp": 34,
+        "default_fp": 282,
+        "default_recall": 0.5075,
+        "default_precision": 0.1076,
+        "default_f1": 0.1775,
+        "best_f1": {
+          "thr": 0.8811,
+          "f1": 0.2049,
+          "precision": 0.1412,
+          "recall": 0.3731,
+          "tp": 25,
+          "fp": 152
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 1,
+        "recall_at_5pct_fpr": 0.0746,
+        "hits_at_5pct_fpr": 5,
+        "fp_at_5pct_fpr": 48
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.5941,
+        "pr_auc": 0.074,
+        "default_thr": 0.5,
+        "default_tp": 7,
+        "default_fp": 80,
+        "default_recall": 0.1186,
+        "default_precision": 0.0805,
+        "default_f1": 0.0959,
+        "best_f1": {
+          "thr": 0.0545,
+          "f1": 0.1379,
+          "precision": 0.0807,
+          "recall": 0.4746,
+          "tp": 28,
+          "fp": 319
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0678,
+        "hits_at_5pct_fpr": 4,
+        "fp_at_5pct_fpr": 49
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.7109,
+        "pr_auc": 0.1147,
+        "default_thr": 0.5,
+        "default_tp": 25,
+        "default_fp": 180,
+        "default_recall": 0.3731,
+        "default_precision": 0.122,
+        "default_f1": 0.1838,
+        "best_f1": {
+          "thr": 0.0894,
+          "f1": 0.2086,
+          "precision": 0.1209,
+          "recall": 0.7612,
+          "tp": 51,
+          "fp": 371
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0746,
+        "hits_at_5pct_fpr": 5,
+        "fp_at_5pct_fpr": 38
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 27,
+        "default_0.5_subway": 7,
+        "default_0.5_sawasdee": 18,
+        "best_f1_thr_any_kw": 19,
+        "best_f1_thr": 0.8811
+      }
+    },
+    {
+      "model_name": "matchboxnet",
+      "eval_sec": 0.89,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.4401,
+        "pr_auc": 0.0585,
+        "default_thr": 0.5,
+        "default_tp": 16,
+        "default_fp": 248,
+        "default_recall": 0.2388,
+        "default_precision": 0.0606,
+        "default_f1": 0.0967,
+        "best_f1": {
+          "thr": 0.0022,
+          "f1": 0.1195,
+          "precision": 0.0636,
+          "recall": 1.0,
+          "tp": 67,
+          "fp": 987
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 1,
+        "recall_at_5pct_fpr": 0.0448,
+        "hits_at_5pct_fpr": 3,
+        "fp_at_5pct_fpr": 42
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.5057,
+        "pr_auc": 0.0698,
+        "default_thr": 0.5,
+        "default_tp": 12,
+        "default_fp": 124,
+        "default_recall": 0.2034,
+        "default_precision": 0.0882,
+        "default_f1": 0.1231,
+        "best_f1": {
+          "thr": 0.4109,
+          "f1": 0.1351,
+          "precision": 0.092,
+          "recall": 0.2542,
+          "tp": 15,
+          "fp": 148
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0678,
+        "hits_at_5pct_fpr": 4,
+        "fp_at_5pct_fpr": 34
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.2902,
+        "pr_auc": 0.0416,
+        "default_thr": 0.5,
+        "default_tp": 1,
+        "default_fp": 83,
+        "default_recall": 0.0149,
+        "default_precision": 0.0119,
+        "default_f1": 0.0132,
+        "best_f1": {
+          "thr": 0.0007,
+          "f1": 0.1195,
+          "precision": 0.0636,
+          "recall": 1.0,
+          "tp": 67,
+          "fp": 987
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 1,
+        "recall_at_5pct_fpr": 0.0,
+        "hits_at_5pct_fpr": 0,
+        "fp_at_5pct_fpr": 1
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 13,
+        "default_0.5_subway": 12,
+        "default_0.5_sawasdee": 1,
+        "best_f1_thr_any_kw": 58,
+        "best_f1_thr": 0.0022
+      }
+    },
+    {
+      "model_name": "bc_resnet",
+      "eval_sec": 0.44,
+      "any_keyword": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.4513,
+        "pr_auc": 0.0561,
+        "default_thr": 0.5,
+        "default_tp": 8,
+        "default_fp": 201,
+        "default_recall": 0.1194,
+        "default_precision": 0.0383,
+        "default_f1": 0.058,
+        "best_f1": {
+          "thr": 0.0039,
+          "f1": 0.123,
+          "precision": 0.0656,
+          "recall": 1.0,
+          "tp": 67,
+          "fp": 955
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0299,
+        "hits_at_5pct_fpr": 2,
+        "fp_at_5pct_fpr": 34
+      },
+      "subway": {
+        "n_pos": 59,
+        "n_neg": 995,
+        "roc_auc": 0.4821,
+        "pr_auc": 0.0542,
+        "default_thr": 0.5,
+        "default_tp": 3,
+        "default_fp": 74,
+        "default_recall": 0.0508,
+        "default_precision": 0.039,
+        "default_f1": 0.0441,
+        "best_f1": {
+          "thr": 0.003,
+          "f1": 0.1094,
+          "precision": 0.0579,
+          "recall": 0.9831,
+          "tp": 58,
+          "fp": 943
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0169,
+        "hits_at_5pct_fpr": 1,
+        "fp_at_5pct_fpr": 12
+      },
+      "sawasdee": {
+        "n_pos": 67,
+        "n_neg": 987,
+        "roc_auc": 0.4278,
+        "pr_auc": 0.053,
+        "default_thr": 0.5,
+        "default_tp": 2,
+        "default_fp": 72,
+        "default_recall": 0.0299,
+        "default_precision": 0.027,
+        "default_f1": 0.0284,
+        "best_f1": {
+          "thr": 0.0018,
+          "f1": 0.1236,
+          "precision": 0.0659,
+          "recall": 0.9851,
+          "tp": 66,
+          "fp": 935
+        },
+        "recall_at_1pct_fpr": 0.0,
+        "hits_at_1pct_fpr": 0,
+        "fp_at_1pct_fpr": 0,
+        "recall_at_5pct_fpr": 0.0,
+        "hits_at_5pct_fpr": 0,
+        "fp_at_5pct_fpr": 0
+      },
+      "exact_58_detected": {
+        "total": 58,
+        "default_0.5_any_kw": 6,
+        "default_0.5_subway": 3,
+        "default_0.5_sawasdee": 2,
+        "best_f1_thr_any_kw": 58,
+        "best_f1_thr": 0.0039
+      }
+    }
+  ],
+  "whisper_asr_samples_on_exact58": [
+    {
+      "audio": "audio/run-20261101T055941Z-025d013d__segment-000038__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "Samaranya sama di...",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.048
+    },
+    {
+      "audio": "audio/run-20261101T064842Z-b677df03__segment-000001__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "我們下次再見",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261101T070741Z-0ebc9c3c__segment-000005__utterance-0003.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "咱们也好",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261101T070741Z-0ebc9c3c__segment-000015__utterance-0004.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "¿Sabes a dejar?",
+      "p_subway": 0.045,
+      "p_sawasdee": 0.045
+    },
+    {
+      "audio": "audio/run-20261101T071804Z-bdf40c70__segment-000005__utterance-0005.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "Bye bye.",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261101T071804Z-bdf40c70__segment-000006__utterance-0002.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "¿Sabes a dejar?",
+      "p_subway": 0.045,
+      "p_sawasdee": 0.045
+    },
+    {
+      "audio": "audio/run-20261101T071804Z-bdf40c70__segment-000012__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "สบริสนิค่ะ",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261101T071804Z-bdf40c70__segment-000032__utterance-0002.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "¡Tabes a dirás!",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261101T071804Z-bdf40c70__segment-000033__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "Sabernya, saya lihat.",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T025949Z-b3cdc132__segment-000256__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "สาวเวลิธา",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T025949Z-b3cdc132__segment-000246__utterance-0004.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "咱們也一起吃",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T025949Z-b3cdc132__segment-000251__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "¡Pabes a lija!",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000140__utterance-0002.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "สับเวลิสัดีค่ะ",
+      "p_subway": 0.5,
+      "p_sawasdee": 0.206
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000186__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "sampai yang saya lihat",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000207__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "สับเวลิธา!",
+      "p_subway": 0.63,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000209__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "sampai selesai",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000134__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "Saben salir.",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000175__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "กับเวลาสันิค่ะ",
+      "p_subway": 0.556,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000177__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "咋被咋哩咩",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    },
+    {
+      "audio": "audio/run-20261102T064158Z-1b1c0ac2__segment-000161__utterance-0001.wav",
+      "gt": "Subway สวัสดีค่ะ",
+      "whisper_tiny_asr": "sa be sa rihaha",
+      "p_subway": 0.0,
+      "p_sawasdee": 0.0
+    }
+  ]
+}

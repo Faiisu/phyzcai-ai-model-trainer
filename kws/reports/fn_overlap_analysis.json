@@ -1,0 +1,1180 @@
+[
+  {
+    "idx": 979,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000057__utterance-0001.wav",
+    "dur": 1.78,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -50.6,
+    "peak": 0.019,
+    "n_miss": 6,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16",
+      "v3_small_tcn",
+      "v35_base_bigru_fp16",
+      "v35_deep_bigru_fp16",
+      "v35_tiny_dist_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.032,
+      "v3_base_bigru_fp16": 0.094,
+      "v3_small_tcn": 0.271,
+      "v35_base_bigru_fp16": 0.838,
+      "v35_deep_bigru_fp16": 0.263,
+      "v35_tiny_dist_fp16": 0.312
+    },
+    "mean_score": 0.302
+  },
+  {
+    "idx": 200,
+    "audio_rel": "audio/run-20261122T133146Z-6d26204e__segment-000014__utterance-0001.wav",
+    "dur": 1.92,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -41.0,
+    "peak": 0.05,
+    "n_miss": 6,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16",
+      "v3_small_tcn",
+      "v35_base_bigru_fp16",
+      "v35_deep_bigru_fp16",
+      "v35_tiny_dist_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.029,
+      "v3_base_bigru_fp16": 0.099,
+      "v3_small_tcn": 0.316,
+      "v35_base_bigru_fp16": 0.721,
+      "v35_deep_bigru_fp16": 0.541,
+      "v35_tiny_dist_fp16": 0.743
+    },
+    "mean_score": 0.408
+  },
+  {
+    "idx": 771,
+    "audio_rel": "audio/run-20261123T071505Z-4140a735__segment-000006__utterance-0001.wav",
+    "dur": 1.56,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.2,
+    "peak": 0.232,
+    "n_miss": 5,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16",
+      "v35_base_bigru_fp16",
+      "v35_deep_bigru_fp16",
+      "v35_tiny_dist_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.065,
+      "v3_base_bigru_fp16": 0.123,
+      "v3_small_tcn": 0.794,
+      "v35_base_bigru_fp16": 0.345,
+      "v35_deep_bigru_fp16": 0.316,
+      "v35_tiny_dist_fp16": 0.351
+    },
+    "mean_score": 0.332
+  },
+  {
+    "idx": 411,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000014__utterance-0004.wav",
+    "dur": 1.28,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -38.0,
+    "peak": 0.074,
+    "n_miss": 4,
+    "misses": [
+      "v2_base_frozen",
+      "v3_small_tcn",
+      "v35_base_bigru_fp16",
+      "v35_deep_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.063,
+      "v3_base_bigru_fp16": 0.715,
+      "v3_small_tcn": 0.137,
+      "v35_base_bigru_fp16": 0.806,
+      "v35_deep_bigru_fp16": 0.333,
+      "v35_tiny_dist_fp16": 0.97
+    },
+    "mean_score": 0.504
+  },
+  {
+    "idx": 982,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000072__utterance-0002.wav",
+    "dur": 1.414,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -44.7,
+    "peak": 0.024,
+    "n_miss": 2,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.016,
+      "v3_base_bigru_fp16": 0.211,
+      "v3_small_tcn": 0.46,
+      "v35_base_bigru_fp16": 0.958,
+      "v35_deep_bigru_fp16": 0.938,
+      "v35_tiny_dist_fp16": 0.898
+    },
+    "mean_score": 0.58
+  },
+  {
+    "idx": 970,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000051__utterance-0001.wav",
+    "dur": 1.63,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -41.8,
+    "peak": 0.056,
+    "n_miss": 2,
+    "misses": [
+      "v2_base_frozen",
+      "v35_base_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.082,
+      "v3_base_bigru_fp16": 0.343,
+      "v3_small_tcn": 0.416,
+      "v35_base_bigru_fp16": 0.738,
+      "v35_deep_bigru_fp16": 0.953,
+      "v35_tiny_dist_fp16": 0.959
+    },
+    "mean_score": 0.582
+  },
+  {
+    "idx": 580,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000010__utterance-0001.wav",
+    "dur": 2.0,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.3,
+    "peak": 0.195,
+    "n_miss": 2,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.239,
+      "v3_base_bigru_fp16": 0.11,
+      "v3_small_tcn": 0.667,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.918
+    },
+    "mean_score": 0.649
+  },
+  {
+    "idx": 4,
+    "audio_rel": "audio/run-20261101T071804Z-bdf40c70__segment-000005__utterance-0005.wav",
+    "dur": 1.42,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -26.3,
+    "peak": 0.434,
+    "n_miss": 2,
+    "misses": [
+      "v2_base_frozen",
+      "v3_base_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.219,
+      "v3_base_bigru_fp16": 0.097,
+      "v3_small_tcn": 0.955,
+      "v35_base_bigru_fp16": 0.967,
+      "v35_deep_bigru_fp16": 0.969,
+      "v35_tiny_dist_fp16": 0.979
+    },
+    "mean_score": 0.698
+  },
+  {
+    "idx": 201,
+    "audio_rel": "audio/run-20261122T133146Z-6d26204e__segment-000015__utterance-0001.wav",
+    "dur": 1.454,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -39.5,
+    "peak": 0.058,
+    "n_miss": 2,
+    "misses": [
+      "v2_base_frozen",
+      "v35_tiny_dist_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.208,
+      "v3_base_bigru_fp16": 0.851,
+      "v3_small_tcn": 0.981,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.972,
+      "v35_tiny_dist_fp16": 0.727
+    },
+    "mean_score": 0.786
+  },
+  {
+    "idx": 413,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000014__utterance-0006.wav",
+    "dur": 1.131,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -24.9,
+    "peak": 0.441,
+    "n_miss": 2,
+    "misses": [
+      "v35_base_bigru_fp16",
+      "v35_deep_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.947,
+      "v3_base_bigru_fp16": 0.406,
+      "v3_small_tcn": 0.879,
+      "v35_base_bigru_fp16": 0.811,
+      "v35_deep_bigru_fp16": 0.892,
+      "v35_tiny_dist_fp16": 0.944
+    },
+    "mean_score": 0.813
+  },
+  {
+    "idx": 549,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000007__utterance-0005.wav",
+    "dur": 2.0,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -29.1,
+    "peak": 0.201,
+    "n_miss": 1,
+    "misses": [
+      "v3_base_bigru_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.399,
+      "v3_base_bigru_fp16": 0.076,
+      "v3_small_tcn": 0.47,
+      "v35_base_bigru_fp16": 0.942,
+      "v35_deep_bigru_fp16": 0.975,
+      "v35_tiny_dist_fp16": 0.91
+    },
+    "mean_score": 0.628
+  },
+  {
+    "idx": 304,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000002__utterance-0003.wav",
+    "dur": 1.08,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.4,
+    "peak": 0.167,
+    "n_miss": 1,
+    "misses": [
+      "v2_base_frozen"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.14,
+      "v3_base_bigru_fp16": 0.49,
+      "v3_small_tcn": 0.982,
+      "v35_base_bigru_fp16": 0.925,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.972
+    },
+    "mean_score": 0.748
+  },
+  {
+    "idx": 526,
+    "audio_rel": "audio/run-20261123T064029Z-0c338e7a__segment-000006__utterance-0003.wav",
+    "dur": 1.12,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -37.9,
+    "peak": 0.082,
+    "n_miss": 1,
+    "misses": [
+      "v2_base_frozen"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.062,
+      "v3_base_bigru_fp16": 0.959,
+      "v3_small_tcn": 0.65,
+      "v35_base_bigru_fp16": 0.985,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.769
+  },
+  {
+    "idx": 11,
+    "audio_rel": "audio/run-20261102T025949Z-b3cdc132__segment-000251__utterance-0001.wav",
+    "dur": 2.009,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -21.9,
+    "peak": 0.448,
+    "n_miss": 1,
+    "misses": [
+      "v35_tiny_dist_fp16"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.882,
+      "v3_base_bigru_fp16": 0.902,
+      "v3_small_tcn": 0.363,
+      "v35_base_bigru_fp16": 0.983,
+      "v35_deep_bigru_fp16": 0.982,
+      "v35_tiny_dist_fp16": 0.574
+    },
+    "mean_score": 0.781
+  },
+  {
+    "idx": 675,
+    "audio_rel": "audio/run-20261123T070718Z-c26bb7cc__segment-000005__utterance-0011.wav",
+    "dur": 1.08,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -31.9,
+    "peak": 0.139,
+    "n_miss": 1,
+    "misses": [
+      "v2_base_frozen"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.059,
+      "v3_base_bigru_fp16": 0.846,
+      "v3_small_tcn": 0.981,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.976
+    },
+    "mean_score": 0.804
+  },
+  {
+    "idx": 6,
+    "audio_rel": "audio/run-20261101T071804Z-bdf40c70__segment-000012__utterance-0001.wav",
+    "dur": 1.66,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -24.0,
+    "peak": 0.346,
+    "n_miss": 1,
+    "misses": [
+      "v3_small_tcn"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.847,
+      "v3_base_bigru_fp16": 0.946,
+      "v3_small_tcn": 0.182,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.977,
+      "v35_tiny_dist_fp16": 0.973
+    },
+    "mean_score": 0.817
+  },
+  {
+    "idx": 471,
+    "audio_rel": "audio/run-20261123T063236Z-610d01c7__segment-000006__utterance-0008.wav",
+    "dur": 0.7,
+    "text": "Subway สวัสดี",
+    "rms_db": -40.6,
+    "peak": 0.047,
+    "n_miss": 1,
+    "misses": [
+      "v2_base_frozen"
+    ],
+    "scores": {
+      "v2_base_frozen": 0.185,
+      "v3_base_bigru_fp16": 0.974,
+      "v3_small_tcn": 0.971,
+      "v35_base_bigru_fp16": 0.959,
+      "v35_deep_bigru_fp16": 0.967,
+      "v35_tiny_dist_fp16": 0.978
+    },
+    "mean_score": 0.839
+  },
+  {
+    "idx": 668,
+    "audio_rel": "audio/run-20261123T070718Z-c26bb7cc__segment-000005__utterance-0004.wav",
+    "dur": 1.5,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -39.2,
+    "peak": 0.074,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.596,
+      "v3_base_bigru_fp16": 0.966,
+      "v3_small_tcn": 0.368,
+      "v35_base_bigru_fp16": 0.976,
+      "v35_deep_bigru_fp16": 0.985,
+      "v35_tiny_dist_fp16": 0.983
+    },
+    "mean_score": 0.812
+  },
+  {
+    "idx": 18,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000177__utterance-0001.wav",
+    "dur": 1.381,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -23.4,
+    "peak": 0.423,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.562,
+      "v3_base_bigru_fp16": 0.884,
+      "v3_small_tcn": 0.644,
+      "v35_base_bigru_fp16": 0.962,
+      "v35_deep_bigru_fp16": 0.94,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.829
+  },
+  {
+    "idx": 9,
+    "audio_rel": "audio/run-20261102T025949Z-b3cdc132__segment-000256__utterance-0001.wav",
+    "dur": 1.994,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -21.8,
+    "peak": 0.447,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.647,
+      "v3_base_bigru_fp16": 0.89,
+      "v3_small_tcn": 0.582,
+      "v35_base_bigru_fp16": 0.982,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.964
+    },
+    "mean_score": 0.841
+  },
+  {
+    "idx": 981,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000072__utterance-0001.wav",
+    "dur": 1.49,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -41.4,
+    "peak": 0.052,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.273,
+      "v3_base_bigru_fp16": 0.938,
+      "v3_small_tcn": 0.981,
+      "v35_base_bigru_fp16": 0.977,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.98
+    },
+    "mean_score": 0.855
+  },
+  {
+    "idx": 306,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000003__utterance-0002.wav",
+    "dur": 1.87,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -32.2,
+    "peak": 0.121,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.739,
+      "v3_base_bigru_fp16": 0.726,
+      "v3_small_tcn": 0.779,
+      "v35_base_bigru_fp16": 0.975,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.974
+    },
+    "mean_score": 0.862
+  },
+  {
+    "idx": 7,
+    "audio_rel": "audio/run-20261101T071804Z-bdf40c70__segment-000032__utterance-0002.wav",
+    "dur": 1.82,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -16.1,
+    "peak": 0.712,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.729,
+      "v3_base_bigru_fp16": 0.948,
+      "v3_small_tcn": 0.639,
+      "v35_base_bigru_fp16": 0.982,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.975
+    },
+    "mean_score": 0.875
+  },
+  {
+    "idx": 545,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000007__utterance-0001.wav",
+    "dur": 1.87,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -31.4,
+    "peak": 0.182,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.751,
+      "v3_base_bigru_fp16": 0.806,
+      "v3_small_tcn": 0.842,
+      "v35_base_bigru_fp16": 0.954,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.954
+    },
+    "mean_score": 0.881
+  },
+  {
+    "idx": 16,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000134__utterance-0001.wav",
+    "dur": 1.526,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -20.8,
+    "peak": 0.528,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.901,
+      "v3_base_bigru_fp16": 0.984,
+      "v3_small_tcn": 0.546,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.982,
+      "v35_tiny_dist_fp16": 0.966
+    },
+    "mean_score": 0.893
+  },
+  {
+    "idx": 593,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000011__utterance-0001.wav",
+    "dur": 1.64,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.3,
+    "peak": 0.153,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.873,
+      "v3_base_bigru_fp16": 0.712,
+      "v3_small_tcn": 0.84,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.974
+    },
+    "mean_score": 0.893
+  },
+  {
+    "idx": 311,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000004__utterance-0004.wav",
+    "dur": 1.87,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.7,
+    "peak": 0.174,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.864,
+      "v3_base_bigru_fp16": 0.733,
+      "v3_small_tcn": 0.847,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.976
+    },
+    "mean_score": 0.897
+  },
+  {
+    "idx": 341,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000007__utterance-0002.wav",
+    "dur": 2.0,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.6,
+    "peak": 0.218,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.961,
+      "v3_base_bigru_fp16": 0.773,
+      "v3_small_tcn": 0.744,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.98,
+      "v35_tiny_dist_fp16": 0.977
+    },
+    "mean_score": 0.902
+  },
+  {
+    "idx": 19,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000161__utterance-0001.wav",
+    "dur": 1.894,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -24.8,
+    "peak": 0.314,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.941,
+      "v3_base_bigru_fp16": 0.953,
+      "v3_small_tcn": 0.589,
+      "v35_base_bigru_fp16": 0.977,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.975
+    },
+    "mean_score": 0.903
+  },
+  {
+    "idx": 12,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000140__utterance-0002.wav",
+    "dur": 1.807,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -16.4,
+    "peak": 0.717,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.932,
+      "v3_base_bigru_fp16": 0.977,
+      "v3_small_tcn": 0.577,
+      "v35_base_bigru_fp16": 0.981,
+      "v35_deep_bigru_fp16": 0.982,
+      "v35_tiny_dist_fp16": 0.976
+    },
+    "mean_score": 0.904
+  },
+  {
+    "idx": 463,
+    "audio_rel": "audio/run-20261123T063236Z-610d01c7__segment-000004__utterance-0007.wav",
+    "dur": 1.82,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -33.8,
+    "peak": 0.096,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.963,
+      "v3_base_bigru_fp16": 0.914,
+      "v3_small_tcn": 0.643,
+      "v35_base_bigru_fp16": 0.982,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.98
+    },
+    "mean_score": 0.91
+  },
+  {
+    "idx": 17,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000175__utterance-0001.wav",
+    "dur": 1.565,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -19.6,
+    "peak": 0.75,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.811,
+      "v3_base_bigru_fp16": 0.96,
+      "v3_small_tcn": 0.768,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.981
+    },
+    "mean_score": 0.913
+  },
+  {
+    "idx": 14,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000207__utterance-0001.wav",
+    "dur": 1.969,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -21.7,
+    "peak": 0.454,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.943,
+      "v3_base_bigru_fp16": 0.956,
+      "v3_small_tcn": 0.65,
+      "v35_base_bigru_fp16": 0.981,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.978
+    },
+    "mean_score": 0.915
+  },
+  {
+    "idx": 10,
+    "audio_rel": "audio/run-20261102T025949Z-b3cdc132__segment-000246__utterance-0004.wav",
+    "dur": 1.734,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -21.9,
+    "peak": 0.688,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.888,
+      "v3_base_bigru_fp16": 0.917,
+      "v3_small_tcn": 0.772,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.972,
+      "v35_tiny_dist_fp16": 0.968
+    },
+    "mean_score": 0.916
+  },
+  {
+    "idx": 555,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000008__utterance-0002.wav",
+    "dur": 1.9,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.9,
+    "peak": 0.213,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.794,
+      "v3_base_bigru_fp16": 0.859,
+      "v3_small_tcn": 0.937,
+      "v35_base_bigru_fp16": 0.977,
+      "v35_deep_bigru_fp16": 0.98,
+      "v35_tiny_dist_fp16": 0.976
+    },
+    "mean_score": 0.921
+  },
+  {
+    "idx": 711,
+    "audio_rel": "audio/run-20261123T071505Z-4140a735__segment-000001__utterance-0008.wav",
+    "dur": 1.7,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -26.5,
+    "peak": 0.246,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.651,
+      "v3_base_bigru_fp16": 0.961,
+      "v3_small_tcn": 0.985,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.978,
+      "v35_tiny_dist_fp16": 0.979
+    },
+    "mean_score": 0.922
+  },
+  {
+    "idx": 242,
+    "audio_rel": "audio/run-20261122T151730Z-8d8ace5d__segment-000018__utterance-0001.wav",
+    "dur": 1.57,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -33.1,
+    "peak": 0.158,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.873,
+      "v3_base_bigru_fp16": 0.94,
+      "v3_small_tcn": 0.912,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.987,
+      "v35_tiny_dist_fp16": 0.892
+    },
+    "mean_score": 0.93
+  },
+  {
+    "idx": 374,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000010__utterance-0004.wav",
+    "dur": 1.65,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.1,
+    "peak": 0.258,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.879,
+      "v3_base_bigru_fp16": 0.854,
+      "v3_small_tcn": 0.926,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.98
+    },
+    "mean_score": 0.933
+  },
+  {
+    "idx": 309,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000004__utterance-0002.wav",
+    "dur": 1.75,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -36.8,
+    "peak": 0.077,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.924,
+      "v3_base_bigru_fp16": 0.848,
+      "v3_small_tcn": 0.9,
+      "v35_base_bigru_fp16": 0.984,
+      "v35_deep_bigru_fp16": 0.974,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.935
+  },
+  {
+    "idx": 5,
+    "audio_rel": "audio/run-20261101T071804Z-bdf40c70__segment-000006__utterance-0002.wav",
+    "dur": 1.82,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -17.4,
+    "peak": 0.72,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.903,
+      "v3_base_bigru_fp16": 0.984,
+      "v3_small_tcn": 0.82,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.983,
+      "v35_tiny_dist_fp16": 0.956
+    },
+    "mean_score": 0.938
+  },
+  {
+    "idx": 13,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000186__utterance-0001.wav",
+    "dur": 1.649,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -20.4,
+    "peak": 0.542,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.846,
+      "v3_base_bigru_fp16": 0.978,
+      "v3_small_tcn": 0.891,
+      "v35_base_bigru_fp16": 0.969,
+      "v35_deep_bigru_fp16": 0.975,
+      "v35_tiny_dist_fp16": 0.972
+    },
+    "mean_score": 0.938
+  },
+  {
+    "idx": 447,
+    "audio_rel": "audio/run-20261123T063236Z-610d01c7__segment-000002__utterance-0007.wav",
+    "dur": 1.74,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -32.7,
+    "peak": 0.116,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.86,
+      "v3_base_bigru_fp16": 0.902,
+      "v3_small_tcn": 0.928,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.978
+    },
+    "mean_score": 0.938
+  },
+  {
+    "idx": 344,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000008__utterance-0002.wav",
+    "dur": 1.91,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -32.2,
+    "peak": 0.122,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.9,
+      "v3_base_bigru_fp16": 0.916,
+      "v3_small_tcn": 0.909,
+      "v35_base_bigru_fp16": 0.968,
+      "v35_deep_bigru_fp16": 0.98,
+      "v35_tiny_dist_fp16": 0.967
+    },
+    "mean_score": 0.94
+  },
+  {
+    "idx": 8,
+    "audio_rel": "audio/run-20261101T071804Z-bdf40c70__segment-000033__utterance-0001.wav",
+    "dur": 1.56,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -22.0,
+    "peak": 0.463,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.945,
+      "v3_base_bigru_fp16": 0.981,
+      "v3_small_tcn": 0.779,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.983,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.942
+  },
+  {
+    "idx": 479,
+    "audio_rel": "audio/run-20261123T063236Z-610d01c7__segment-000006__utterance-0016.wav",
+    "dur": 1.3,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -30.1,
+    "peak": 0.152,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.945,
+      "v3_base_bigru_fp16": 0.977,
+      "v3_small_tcn": 0.814,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.978,
+      "v35_tiny_dist_fp16": 0.98
+    },
+    "mean_score": 0.945
+  },
+  {
+    "idx": 577,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000009__utterance-0009.wav",
+    "dur": 1.508,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -22.1,
+    "peak": 0.353,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.912,
+      "v3_base_bigru_fp16": 0.918,
+      "v3_small_tcn": 0.972,
+      "v35_base_bigru_fp16": 0.962,
+      "v35_deep_bigru_fp16": 0.968,
+      "v35_tiny_dist_fp16": 0.958
+    },
+    "mean_score": 0.948
+  },
+  {
+    "idx": 229,
+    "audio_rel": "audio/run-20261122T151730Z-8d8ace5d__segment-000011__utterance-0001.wav",
+    "dur": 1.55,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -35.8,
+    "peak": 0.066,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.865,
+      "v3_base_bigru_fp16": 0.985,
+      "v3_small_tcn": 0.899,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.985,
+      "v35_tiny_dist_fp16": 0.979
+    },
+    "mean_score": 0.949
+  },
+  {
+    "idx": 590,
+    "audio_rel": "audio/run-20261123T064739Z-631b2099__segment-000010__utterance-0011.wav",
+    "dur": 1.22,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -35.3,
+    "peak": 0.158,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.918,
+      "v3_base_bigru_fp16": 0.979,
+      "v3_small_tcn": 0.871,
+      "v35_base_bigru_fp16": 0.982,
+      "v35_deep_bigru_fp16": 0.982,
+      "v35_tiny_dist_fp16": 0.981
+    },
+    "mean_score": 0.952
+  },
+  {
+    "idx": 980,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000057__utterance-0002.wav",
+    "dur": 1.38,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -41.2,
+    "peak": 0.066,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.91,
+      "v3_base_bigru_fp16": 0.975,
+      "v3_small_tcn": 0.972,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.898
+    },
+    "mean_score": 0.952
+  },
+  {
+    "idx": 15,
+    "audio_rel": "audio/run-20261102T064158Z-1b1c0ac2__segment-000209__utterance-0001.wav",
+    "dur": 1.612,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -24.9,
+    "peak": 0.304,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.957,
+      "v3_base_bigru_fp16": 0.984,
+      "v3_small_tcn": 0.844,
+      "v35_base_bigru_fp16": 0.981,
+      "v35_deep_bigru_fp16": 0.979,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.955
+  },
+  {
+    "idx": 489,
+    "audio_rel": "audio/run-20261123T063236Z-610d01c7__segment-000008__utterance-0002.wav",
+    "dur": 1.6,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -26.3,
+    "peak": 0.282,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.956,
+      "v3_base_bigru_fp16": 0.956,
+      "v3_small_tcn": 0.894,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.982,
+      "v35_tiny_dist_fp16": 0.979
+    },
+    "mean_score": 0.958
+  },
+  {
+    "idx": 3,
+    "audio_rel": "audio/run-20261101T070741Z-0ebc9c3c__segment-000015__utterance-0004.wav",
+    "dur": 1.0,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -26.3,
+    "peak": 0.292,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.932,
+      "v3_base_bigru_fp16": 0.964,
+      "v3_small_tcn": 0.93,
+      "v35_base_bigru_fp16": 0.975,
+      "v35_deep_bigru_fp16": 0.985,
+      "v35_tiny_dist_fp16": 0.978
+    },
+    "mean_score": 0.961
+  },
+  {
+    "idx": 241,
+    "audio_rel": "audio/run-20261122T151730Z-8d8ace5d__segment-000017__utterance-0001.wav",
+    "dur": 1.38,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -27.5,
+    "peak": 0.205,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.9,
+      "v3_base_bigru_fp16": 0.968,
+      "v3_small_tcn": 0.981,
+      "v35_base_bigru_fp16": 0.979,
+      "v35_deep_bigru_fp16": 0.975,
+      "v35_tiny_dist_fp16": 0.97
+    },
+    "mean_score": 0.962
+  },
+  {
+    "idx": 1,
+    "audio_rel": "audio/run-20261101T064842Z-b677df03__segment-000001__utterance-0001.wav",
+    "dur": 1.52,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -26.4,
+    "peak": 0.322,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.891,
+      "v3_base_bigru_fp16": 0.983,
+      "v3_small_tcn": 0.973,
+      "v35_base_bigru_fp16": 0.977,
+      "v35_deep_bigru_fp16": 0.98,
+      "v35_tiny_dist_fp16": 0.98
+    },
+    "mean_score": 0.964
+  },
+  {
+    "idx": 1050,
+    "audio_rel": "audio/run-20261123T122859Z-8cdfcd0a__segment-000813__utterance-0003.wav",
+    "dur": 1.607,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -31.8,
+    "peak": 0.154,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.883,
+      "v3_base_bigru_fp16": 0.986,
+      "v3_small_tcn": 0.983,
+      "v35_base_bigru_fp16": 0.982,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.978
+    },
+    "mean_score": 0.966
+  },
+  {
+    "idx": 372,
+    "audio_rel": "audio/run-20261123T061704Z-863abc06__segment-000010__utterance-0002.wav",
+    "dur": 1.209,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -28.0,
+    "peak": 0.168,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.951,
+      "v3_base_bigru_fp16": 0.96,
+      "v3_small_tcn": 0.983,
+      "v35_base_bigru_fp16": 0.965,
+      "v35_deep_bigru_fp16": 0.981,
+      "v35_tiny_dist_fp16": 0.976
+    },
+    "mean_score": 0.969
+  },
+  {
+    "idx": 2,
+    "audio_rel": "audio/run-20261101T070741Z-0ebc9c3c__segment-000005__utterance-0003.wav",
+    "dur": 1.3,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -23.9,
+    "peak": 0.449,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.96,
+      "v3_base_bigru_fp16": 0.985,
+      "v3_small_tcn": 0.933,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.984,
+      "v35_tiny_dist_fp16": 0.982
+    },
+    "mean_score": 0.971
+  },
+  {
+    "idx": 0,
+    "audio_rel": "audio/run-20261101T055941Z-025d013d__segment-000038__utterance-0001.wav",
+    "dur": 0.979,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -27.1,
+    "peak": 0.276,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.91,
+      "v3_base_bigru_fp16": 0.985,
+      "v3_small_tcn": 0.991,
+      "v35_base_bigru_fp16": 0.98,
+      "v35_deep_bigru_fp16": 0.984,
+      "v35_tiny_dist_fp16": 0.981
+    },
+    "mean_score": 0.972
+  },
+  {
+    "idx": 228,
+    "audio_rel": "audio/run-20261122T151730Z-8d8ace5d__segment-000006__utterance-0002.wav",
+    "dur": 1.37,
+    "text": "Subway สวัสดีค่ะ",
+    "rms_db": -25.0,
+    "peak": 0.272,
+    "n_miss": 0,
+    "misses": [],
+    "scores": {
+      "v2_base_frozen": 0.959,
+      "v3_base_bigru_fp16": 0.986,
+      "v3_small_tcn": 0.95,
+      "v35_base_bigru_fp16": 0.978,
+      "v35_deep_bigru_fp16": 0.978,
+      "v35_tiny_dist_fp16": 0.979
+    },
+    "mean_score": 0.972
+  }
+]
