@@ -28,6 +28,9 @@ vision/models/**/*.pth
 kws/data
 kws/runs
 kws/cache
+kws/models/**/*.onnx
+kws/models/**/*.pt
+kws/models/**/*.pth
 *.wav
 *.flac
 *.mp3

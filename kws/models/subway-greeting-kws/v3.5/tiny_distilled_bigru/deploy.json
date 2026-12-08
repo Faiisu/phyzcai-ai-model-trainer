@@ -1,0 +1,14 @@
+{
+  "model_name": "v35_whisper_tiny_distilled_bigru",
+  "version": "v3.5",
+  "license": "MIT",
+  "commercial_safe": true,
+  "onnx_file": "model_fp16.onnx",
+  "size_mb": 18.81,
+  "input": {"name": "audio", "shape": ["batch", 32000], "dtype": "float32", "sample_rate": 16000, "window_sec": 2.0, "stride_sec": 0.25},
+  "output": {"name": "logits", "shape": ["batch", 3], "activation": "sigmoid", "labels": ["subway", "sawasdee", "subway_sawasdee"]},
+  "recommended_thresholds": {"low_fn_f2": 0.8875, "ultra_low_fn_rec95": 0.7250, "balanced_f1": 0.9400},
+  "latency_ms": {"ort_gpu": 3.14, "ort_cpu_4t": 11.46},
+  "metrics_real_gt_all59": {"roc_auc": 0.9947, "pr_auc": 0.9412, "f2": 0.8911, "tp": 54, "fn": 5, "fp": 13, "tn": 982},
+  "metrics_real_gt_clean55": {"roc_auc": 0.9974, "pr_auc": 0.9624, "f2": 0.9266, "tp": 53, "fn": 2, "fp": 13, "tn": 982}
+}

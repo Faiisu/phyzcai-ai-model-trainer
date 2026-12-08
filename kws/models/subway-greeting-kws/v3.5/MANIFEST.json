@@ -1,0 +1,36 @@
+{
+  "repo_id": "faiisu/subway-greeting-kws",
+  "version": "v3.5",
+  "license": "MIT",
+  "created_utc": "2026-12-08T01:22:00Z",
+  "variants": [
+    "base_bigru",
+    "tiny_distilled_bigru"
+  ],
+  "files": {
+    "base_bigru/best.pt": {
+      "bytes": 86027579,
+      "sha256": "068555439170bc293b9a07300dc1a1478a543c166f06ce87e316d8de0841c3b0"
+    },
+    "base_bigru/deploy.json": {
+      "bytes": 840,
+      "sha256": "b6fcecbd63e74f38cfccf3bd260ba3a9ab802ec9113fb77d8f87d5ba15786183"
+    },
+    "base_bigru/model_fp16.onnx": {
+      "bytes": 45358295,
+      "sha256": "6ab8bf1a7a629c6209b2ce5fdd1cbf1f02b8a65281fd63614ce9098cdb275821"
+    },
+    "tiny_distilled_bigru/best.pt": {
+      "bytes": 36357713,
+      "sha256": "a0a16fab98f348f5ea02cdd4825ba25c7f2858c94ad89b5a05ca001adff31102"
+    },
+    "tiny_distilled_bigru/deploy.json": {
+      "bytes": 850,
+      "sha256": "028eccf864aff18c0fa8fc9121f8e3dd836033e4b20a3b642a5bd730f1b477a9"
+    },
+    "tiny_distilled_bigru/model_fp16.onnx": {
+      "bytes": 19720969,
+      "sha256": "a7e01aa0e4fbd6106b155214be4d883d740baa1c986b5fcdb8e32ee9f47e004b"
+    }
+  }
+}
