@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import copy
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -109,6 +110,9 @@ def main():
     ap.add_argument("--exclude-subtypes", default="", help="comma list of train subtypes to drop")
     ap.add_argument("--manifest-tag", default="", help="e.g. _v41 -> manifest_{split}_v41.jsonl")
     ap.add_argument("--eval-only", action="store_true", help="score existing runs/<name>/model_fp16.onnx (baseline)")
+    ap.add_argument("--gt-dates", default="", help="comma list of yyyymmdd: report real GT only for these recording dates "
+                    "(v5 trains on the other dates; 20261123 is the held-out test date)")
+    ap.add_argument("--version", default="v4", help="version tag written to the summary / MLflow")
     args = ap.parse_args()
 
     torch.manual_seed(args.seed); np.random.seed(args.seed)
@@ -210,6 +214,13 @@ def main():
 
     # Frozen real GT report
     recs, wavs = load_real_gt()
+    gt_tag = ""
+    if args.gt_dates:
+        dates = set(args.gt_dates.split(","))
+        keep = [i for i, r in enumerate(recs) if re.search(r"run-(\d{8})T", r["audio_rel"]).group(1) in dates]
+        recs, wavs = [recs[i] for i in keep], [wavs[i] for i in keep]
+        gt_tag = "_gt" + "-".join(sorted(dates))
+        print(f"   real GT restricted to dates {sorted(dates)}: {len(recs)} utterances")
     win, spans = build_utterance_windows(wavs, stride_sec=0.25)
     gp = sigmoid_np(predict_onnx_batches(fp16_path, win, batch_size=32, use_gpu=True))
     utt = aggregate_v3_utterances(gp, spans)
@@ -223,10 +234,10 @@ def main():
     }
     only = (y_saw == 1) & (y_sub == 0)
     gt["sawasdee_standalone_scores"] = [round(float(v), 3) for v in utt[only, 1]]
-    np.save(run_dir / ("v4_eval_gt_utt.npy" if args.eval_only else "gt_utt_scores.npy"), utt)
+    np.save(run_dir / (("v4_eval_gt_utt" if args.eval_only else "gt_utt_scores") + gt_tag + ".npy"), utt)
 
     rec = {
-        "model_name": args.name, "version": "v4", "backbone": args.backbone, "teacher": args.teacher,
+        "model_name": args.name, "version": args.version, "gt_dates": args.gt_dates or "all", "backbone": args.backbone, "teacher": args.teacher,
         "hypothesis": args.hypothesis,
         "hparams": {k: getattr(args, k) for k in ["manifest_tag", "init", "exclude_subtypes", "epochs", "lr", "batch_size", "pos_weight", "gamma_neg", "distill_alpha", "seed"]},
         "train": {"time_sec": train_time, "best_epoch": best_ep, "val_sel_pr_auc": round(best, 4),
@@ -235,7 +246,7 @@ def main():
                       "ort_gpu_fp16_ms": lat["ort_gpu_latency_ms"], "ort_cpu_fp16_ms": lat["ort_cpu_latency_ms"]},
         "val_fp16": val_rep, "val_thresholds": val_thr, "real_gt_fp16": gt,
     }
-    (run_dir / ("v4_eval_summary.json" if args.eval_only else "real_gt_summary.json")).write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
+    (run_dir / (("v4_eval_summary" if args.eval_only else "real_gt_summary") + gt_tag + ".json")).write_text(json.dumps(rec, indent=2, ensure_ascii=False), encoding="utf-8")
 
     for k in ["sawasdee", "subway_sawasdee"]:
         g = gt[k]
@@ -248,7 +259,7 @@ def main():
     if args.eval_only:
         return
     with mlflow.start_run(run_name=f"{args.name}_{time.strftime('%Y%m%d_%H%M%S')}"):
-        mlflow.set_tags({"model_name": args.name, "version": "v4", "eval_split": "real_gt_frozen", "hypothesis": args.hypothesis})
+        mlflow.set_tags({"model_name": args.name, "version": args.version, "gt_dates": args.gt_dates or "all", "eval_split": "real_gt_frozen", "hypothesis": args.hypothesis})
         mlflow.log_params(rec["hparams"] | {"backbone": args.backbone, "teacher": args.teacher})
         mlflow.log_metrics({
             "val_sel_pr_auc": best,

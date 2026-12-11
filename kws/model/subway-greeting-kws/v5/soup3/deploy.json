@@ -1,0 +1,133 @@
+{
+  "model_name": "v5_base_soup3",
+  "version": "v5",
+  "license": "MIT",
+  "commercial_safe": true,
+  "description": "Uniform weight average (model soup) of 3 seeds of Whisper-base frozen + BiGRU, warm-started from v4/soup3 and fine-tuned (6 epochs, lr 1e-4) on the v4 data plus real in-store audio: store recordings from 2026-11-01/02/20/22 (296 utterances, incl. the 20 clips used to fine-tune the MOSS ASR) and 39 human-labelled deployment clips (19 greetings, 20 false alarms) from 2026-12-11.",
+  "soup_members": [
+    "v5_base_real_s5050",
+    "v5_base_real_s5051",
+    "v5_base_real_s5052"
+  ],
+  "onnx_file": "model_fp16.onnx",
+  "size_mb": 43.26,
+  "input": {
+    "name": "audio",
+    "shape": [
+      "batch",
+      32000
+    ],
+    "dtype": "float32",
+    "sample_rate": 16000,
+    "window_sec": 2.0,
+    "stride_sec": 0.25
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      "batch",
+      3
+    ],
+    "activation": "sigmoid",
+    "labels": [
+      "subway",
+      "sawasdee",
+      "subway_sawasdee"
+    ]
+  },
+  "recommended_decision_rule": {
+    "head": "subway_sawasdee (index 2)",
+    "rule": "two consecutive windows (stride 0.25 s) both >= 0.95, then a 2 s cooldown",
+    "why": "On 39 human-labelled deployment clips that v4 had fired on, a v5 model trained WITHOUT those clips kept 18/19 greetings and 1/20 false alarms with this rule (v4 single window 0.93: 19/19 and 20/20). On the held-out store test date 2026-11-23 the shipped v5 gets TP 31 / FP 0 / FN 2 with it.",
+    "single_window_alternative": "probs[2] >= 0.927 (validation balanced-F1 threshold)"
+  },
+  "recommended_thresholds_source": "v4/v5 validation split (synthetic + held-out Common Voice speakers); not tuned on the store test date",
+  "recommended_thresholds": {
+    "sawasdee": {
+      "balanced_f1": 0.81,
+      "low_fn_f2": 0.56
+    },
+    "subway_sawasdee": {
+      "balanced_f1": 0.927,
+      "low_fn_f2": 0.7945
+    },
+    "subway": {
+      "balanced_f1": 0.565,
+      "low_fn_f2": 0.43
+    }
+  },
+  "two_window_min_thresholds_val": {
+    "subway_sawasdee": 0.925,
+    "sawasdee": 0.91
+  },
+  "latency_ms": {
+    "ort_gpu": 3.41,
+    "ort_cpu_4t": 23.17
+  },
+  "metrics_real_store_test_20261123": {
+    "note": "758 store utterances recorded 2026-11-23, never used for training, checkpoint or threshold selection",
+    "subway_sawasdee_33pos": {
+      "at_balanced_f1_thr": {
+        "roc_auc": 0.9995,
+        "pr_auc": 0.9916,
+        "threshold": 0.927,
+        "f1": 0.9538,
+        "f2": 0.9451,
+        "tp": 31,
+        "fp": 1,
+        "fn": 2,
+        "tn": 724,
+        "precision": 0.9688,
+        "recall": 0.9394
+      },
+      "at_low_fn_f2_thr": {
+        "roc_auc": 0.9995,
+        "pr_auc": 0.9916,
+        "threshold": 0.7945,
+        "f1": 0.9275,
+        "f2": 0.9524,
+        "tp": 32,
+        "fp": 4,
+        "fn": 1,
+        "tn": 721,
+        "precision": 0.8889,
+        "recall": 0.9697
+      }
+    },
+    "sawasdee_41pos": {
+      "at_balanced_f1_thr": {
+        "roc_auc": 0.9969,
+        "pr_auc": 0.967,
+        "threshold": 0.81,
+        "f1": 0.8387,
+        "f2": 0.9028,
+        "tp": 39,
+        "fp": 13,
+        "fn": 2,
+        "tn": 704,
+        "precision": 0.75,
+        "recall": 0.9512
+      },
+      "at_low_fn_f2_thr": {
+        "roc_auc": 0.9969,
+        "pr_auc": 0.967,
+        "threshold": 0.56,
+        "f1": 0.6406,
+        "f2": 0.8167,
+        "tp": 41,
+        "fp": 46,
+        "fn": 0,
+        "tn": 671,
+        "precision": 0.4713,
+        "recall": 1.0
+      }
+    },
+    "v4_same_set_subway_sawasdee_at_0.93": {
+      "tp": 29,
+      "fp": 2,
+      "fn": 4,
+      "f1": 0.9062,
+      "pr_auc": 0.9266
+    }
+  }
+}
