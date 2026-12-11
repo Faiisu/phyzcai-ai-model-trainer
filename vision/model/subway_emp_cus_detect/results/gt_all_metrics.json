@@ -1,0 +1,7 @@
+{
+ "gt": "persondet/out/gt_all.json (296 frames, 1206 person boxes, Customer+Employee merged to person)",
+ "Employee+customer (people)": {"AP":0.898,"AP50":0.970,"AP75":0.918,"APm":0.723,"APl":0.920,"AR100":0.939,"bestF1":0.943,"P":0.957,"R":0.930,"thr":0.59},
+ "Employee only": {"AP":0.744,"AP50":0.798,"AP75":0.760,"bestF1":0.804,"P":0.963,"R":0.690,"thr":0.489},
+ "all 4 classes (not meaningful: GT has no Headband/Cap)": {"AP":0.777,"AP50":0.837,"AP75":0.795,"bestF1":0.797,"P":0.703,"R":0.920,"thr":0.618},
+ "note": "Headband/Cap are ignored for people detection. The threshold is the best-F1 point on this same set, not held out."
+}

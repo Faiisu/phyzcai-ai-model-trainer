@@ -1,0 +1,23 @@
+{
+  "repo_id": "faiisu/subway-greeting-kws",
+  "version": "v4",
+  "license": "MIT",
+  "created_utc": "2026-12-11T02:37:10Z",
+  "variants": [
+    "soup3"
+  ],
+  "files": {
+    "soup3/best.pt": {
+      "bytes": 86020888,
+      "sha256": "f757ce346b595cec77fa384c1f9ebbac0ff1089f5345b16e047113ecb247cf25"
+    },
+    "soup3/deploy.json": {
+      "bytes": 2729,
+      "sha256": "cd55a169a2afc8c121ad9812b4b23450acef015078f6a2fd60ff7111949ce4f4"
+    },
+    "soup3/model_fp16.onnx": {
+      "bytes": 45358295,
+      "sha256": "fd2cc285e8e8d2bc5c449473af503eb55fc9b20141ffe36468932d3e527d5122"
+    }
+  }
+}

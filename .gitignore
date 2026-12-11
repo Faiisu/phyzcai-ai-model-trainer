@@ -1,36 +1,44 @@
 .venv
-outputs
-mlruns
+.venv-*
 __pycache__/
 *.pyc
 .DS_Store
+.env.local
 
-# Vision track (heavy, local only)
-.venv-vision/
-vision/data/
+# MLflow (shared, on /mnt/nvme0 via symlink) and its HTTP artifact store
+mlruns
+mlartifacts/
+
+# Heavy binaries: never in git (models are published on Hugging Face)
+*.pth
+*.pt
+*.onnx
+*.nam
+*.safetensors
+*.wav
+*.flac
+*.mp3
+*.zip
+
+# ---- vision (collar + person detection) ----
+vision/.venv-*/
+vision/dataset/*
+!vision/dataset/splits/
 vision/baselines/
 vision/runs/
 vision/mlruns/
 vision/cache/
-*.pth
-*.onnx
-*.nam
 
-# MLflow server artifact store (created when vision runs upload artifacts)
-mlartifacts/
-# vision model packages: binaries stay local, metadata is tracked
-vision/models/**/*.onnx
-vision/models/**/*.pt
-vision/models/**/*.pth
-
-# KWS (audio keyword spotting) track (heavy, local only)
-.venv-kws
-kws/data
+# ---- kws (keyword spotting); dataset/runs/cache are symlinks to /mnt/nvme0 ----
+kws/dataset
 kws/runs
 kws/cache
-kws/models/**/*.onnx
-kws/models/**/*.pt
-kws/models/**/*.pth
-*.wav
-*.flac
-*.mp3
+
+# ---- asr ----
+asr/runs/
+asr/dataset/*
+!asr/dataset/README.md
+
+# ---- archive ----
+archive/llm-template/outputs
+archive/data__MACOSX/

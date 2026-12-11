@@ -1,0 +1,132 @@
+{
+    "pipeline": {
+        "input": [
+            "img"
+        ],
+        "output": [
+            "post_output"
+        ],
+        "tasks": [
+            {
+                "type": "Task",
+                "module": "Transform",
+                "name": "Preprocess",
+                "input": [
+                    "img"
+                ],
+                "output": [
+                    "prep_output"
+                ],
+                "transforms": [
+                    {
+                        "backend_args": null,
+                        "type": "LoadImageFromFile"
+                    },
+                    {
+                        "keep_ratio": true,
+                        "type": "Resize",
+                        "size": [
+                            640,
+                            640
+                        ]
+                    },
+                    {
+                        "pad_val": {
+                            "img": [
+                                114,
+                                114,
+                                114
+                            ]
+                        },
+                        "size": [
+                            640,
+                            640
+                        ],
+                        "type": "Pad"
+                    },
+                    {
+                        "type": "Normalize",
+                        "to_rgb": false,
+                        "mean": [
+                            103.53,
+                            116.28,
+                            123.675
+                        ],
+                        "std": [
+                            57.375,
+                            57.12,
+                            58.395
+                        ]
+                    },
+                    {
+                        "type": "Pad",
+                        "size_divisor": 1
+                    },
+                    {
+                        "type": "DefaultFormatBundle"
+                    },
+                    {
+                        "meta_keys": [
+                            "flip",
+                            "scale_factor",
+                            "flip_direction",
+                            "img_norm_cfg",
+                            "filename",
+                            "img_path",
+                            "ori_shape",
+                            "valid_ratio",
+                            "img_id",
+                            "img_shape",
+                            "pad_shape",
+                            "ori_filename",
+                            "pad_param"
+                        ],
+                        "type": "Collect",
+                        "keys": [
+                            "img"
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "rtmdet",
+                "type": "Task",
+                "module": "Net",
+                "is_batched": false,
+                "input": [
+                    "prep_output"
+                ],
+                "output": [
+                    "infer_output"
+                ],
+                "input_map": {
+                    "img": "input"
+                },
+                "output_map": {}
+            },
+            {
+                "type": "Task",
+                "module": "mmdet",
+                "name": "postprocess",
+                "component": "ResizeBBox",
+                "params": {
+                    "max_per_img": 300,
+                    "min_bbox_size": 0,
+                    "nms": {
+                        "iou_threshold": 0.65,
+                        "type": "nms"
+                    },
+                    "nms_pre": 30000,
+                    "score_thr": 0.001
+                },
+                "output": [
+                    "post_output"
+                ],
+                "input": [
+                    "prep_output",
+                    "infer_output"
+                ]
+            }
+        ]
+    }
+}

@@ -17,7 +17,7 @@ inference VRAM (MB) — **while accuracy stays acceptable**:
   weights): val P/R 0.945/0.841 — recall has only ~3 boxes of headroom above the floor.
 
 > ## THE GT RULE
-> **The GT set (`vision/data/collar_ground_truth`, `gt_*` metrics) is FROZEN and REPORT-ONLY.**
+> **The GT set (`vision/dataset/collar_ground_truth`, `gt_*` metrics) is FROZEN and REPORT-ONLY.**
 > It is evaluated and logged for every run, but it must **NEVER** influence any decision: not
 > KEEP/REVERT, not the next hypothesis, not thresholds, not early stopping. Read `val` only when deciding.
 > Do not open GT error crops when choosing what to try next. Never train on GT, never edit it.
@@ -53,18 +53,18 @@ The procedure, objective, floor, GT rule and KEEP/REVERT rule below are unchange
 
 | | RTMDet loop (current) | old Ultralytics loop (AGPL, closed) |
 | :--- | :--- | :--- |
-| config you edit | `vision/configs/train_rtmdet.yaml` | `vision/configs/train.yaml` |
-| whitelist | `vision/configs/search_space_rtmdet.yaml` | `vision/configs/search_space.yaml` |
+| config you edit | `vision/tools/configs/train_rtmdet.yaml` | `vision/tools/configs/train.yaml` |
+| whitelist | `vision/tools/configs/search_space_rtmdet.yaml` | `vision/tools/configs/search_space.yaml` |
 | run names | `runs/exp/rtm_NN_<hash>` | `runs/exp/exp_NN_<hash>` |
 | current best | `runs/best_rtmdet/` (KEEP copies the run here) | `runs/best/` (reference only) |
 | last summary | `runs/last_rtm_summary.json` | `runs/last_run_summary.json` |
 | weights | `train/weights/best.pth` (EMA weights, best val COCO mAP50-95) | `train/weights/best.pt` |
 
 ```bash
-.venv-vision/bin/python vision/scripts/run_experiment.py --config vision/configs/train_rtmdet.yaml \
-    --search-space vision/configs/search_space_rtmdet.yaml --hypothesis "<short hypothesis>"
+.venv-vision/bin/python vision/tools/scripts/run_experiment.py --config vision/tools/configs/train_rtmdet.yaml \
+    --search-space vision/tools/configs/search_space_rtmdet.yaml --hypothesis "<short hypothesis>"
 ```
-- Backend: `vision/collar/mmdet_backend.py` builds the MMDetection config from the RTMDet base config
+- Backend: `vision/tools/collar/mmdet_backend.py` builds the MMDetection config from the RTMDet base config
   (tiny / s, SyncBN -> BN, 2 classes, COCO checkpoint as `load_from`, mosaic + mixup stage 1, plain stage 2,
   AdamW + warmup + cosine, EMA, early stopping on val mAP50-95, AMP) and logs `epoch_*` to MLflow live.
 - Export: the RTMDet normalisation and box decoding are inside the ONNX, which has the YOLO I/O contract
@@ -75,8 +75,8 @@ The procedure, objective, floor, GT rule and KEEP/REVERT rule below are unchange
 - First run of this loop = its baseline (no `runs/best_rtmdet` yet -> KEEP if it passes the floor).
   The old AGPL best (exp_07 / best_deploy) is a yardstick for the final report, never a KEEP reference.
 - On KEEP: `rm -rf vision/runs/best_rtmdet && cp -r vision/runs/exp/<run> vision/runs/best_rtmdet`, log the row
-  in `vision/experiments.md` (section "RTMDet loop"), commit `vision/configs/train_rtmdet.yaml` + `experiments.md`.
-  On REVERT: log the row, `git checkout -- vision/configs/train_rtmdet.yaml`.
+  in `vision/experiments.md` (section "RTMDet loop"), commit `vision/tools/configs/train_rtmdet.yaml` + `experiments.md`.
+  On REVERT: log the row, `git checkout -- vision/tools/configs/train_rtmdet.yaml`.
 - Budget and stop conditions as below (8 runs after the baseline, or 3 consecutive runs without a KEEP).
 - Cost levers for RTMDet: `imgsz` (biggest), `model` (tiny < s). Accuracy levers (no cost change):
   `epochs`, `lr0`, `mixup`, `resize_ratio` (narrower = objects stay closer to deploy size), `stage2_epochs`.
@@ -86,7 +86,7 @@ The procedure, objective, floor, GT rule and KEEP/REVERT rule below are unchange
 - `configs/search_space.yaml` — Whitelist of values per key + fixed settings. **Do not edit.** Configs
   outside it are rejected (`status: REJECTED`, nothing trained).
 - `runs/_derived/yolo_split_v1/data.yaml` — train 681 imgs / 453 collar boxes, val 120 / 82. Rebuild
-  with `.venv-vision/bin/python vision/scripts/make_yolo_dataset.py` if missing (run_experiment does it).
+  with `.venv-vision/bin/python vision/tools/scripts/make_yolo_dataset.py` if missing (run_experiment does it).
 - `cache/weights/yolo11{n,s,m}.pt` — COCO weights; every run starts from them (downloaded on first use).
   **Never** start from `collar_trained_1280_best.pt` (it was trained on a split containing our VAL).
 - `scripts/run_experiment.py` — validate config, train, export ONNX, eval val + GT, benchmark, MLflow,
@@ -104,19 +104,19 @@ The procedure, objective, floor, GT rule and KEEP/REVERT rule below are unchange
 Repeat until a Stop Condition is met:
 
 1. **Check Hardware, MLflow & History**
-   - `.venv/bin/python scripts/gpu_status.py` (or `nvidia-smi`): GPU 1 (training) needs ~10+ GB free for
+   - `.venv/bin/python tools/gpu_status.py` (or `nvidia-smi`): GPU 1 (training) needs ~10+ GB free for
      yolo11s@1280 batch 8; GPU 0 (benchmark) should be idle apart from the known small resident
      processes; temperature < 85 °C. A busy GPU 0 makes the latency numbers useless — wait.
    - `curl -s http://127.0.0.1:5000/health` must print `OK`. If not, start it with
-     `./scripts/start_mlflow_ui.sh` — only if it is really not running; never start a second server.
+     `./tools/start_mlflow_ui.sh` — only if it is really not running; never start a second server.
    - Read `vision/experiments.md` and `vision/runs/best/summary.json` (current best: config,
      `val`, `bench`). Never repeat a config that is already logged (same hash = same run).
 2. **Form a Single-Variable Hypothesis**
-   - Change **at most 1–2 whitelisted values** in `vision/configs/train.yaml`, starting from the
+   - Change **at most 1–2 whitelisted values** in `vision/tools/configs/train.yaml`, starting from the
      current best config. Write down what you expect to happen to val recall and to latency/VRAM.
 3. **Run**
    ```bash
-   .venv-vision/bin/python vision/scripts/run_experiment.py --config vision/configs/train.yaml \
+   .venv-vision/bin/python vision/tools/scripts/run_experiment.py --config vision/tools/configs/train.yaml \
        --hypothesis "<short hypothesis>"
    ```
    It takes ~20–40 min for 1280 px (less for smaller sizes); run it in the background and poll sparingly
@@ -155,10 +155,10 @@ Repeat until a Stop Condition is met:
    - On **KEEP**:
      - `rm -rf vision/runs/best && cp -r vision/runs/exp/<run_name> vision/runs/best`
      - log the row as `KEEP` in `vision/experiments.md`
-     - `git add vision/configs/train.yaml vision/experiments.md && git commit -m "vision exp: <summary> (val R=<r>, <ms> ms, <MB> MB)"`
+     - `git add vision/tools/configs/train.yaml vision/experiments.md && git commit -m "vision exp: <summary> (val R=<r>, <ms> ms, <MB> MB)"`
    - On **REVERT**:
      - log the row as `REVERT` in `vision/experiments.md` (keep it so you never repeat failed ideas)
-     - `git checkout -- vision/configs/train.yaml`
+     - `git checkout -- vision/tools/configs/train.yaml`
 6. **Check Stop Conditions**
    - Run budget used (default **8 runs**, not counting exp_01 baseline; OOM/FAILED retries count), or
    - **3 consecutive runs without a KEEP**.

@@ -1,0 +1,125 @@
+{
+  "model_name": "v4_base_soup3",
+  "version": "v4",
+  "license": "MIT",
+  "commercial_safe": true,
+  "description": "Uniform weight average (model soup) of 3 seeds of Whisper-base frozen + BiGRU, warm-started from v3.5 base_bigru and fine-tuned on v3.5 synthetic TTS + real Common Voice 17 Thai speech (CC0).",
+  "soup_members": [
+    "v4_base_ws_nosubother",
+    "v4_base_ws_nosubother_s4041",
+    "v4_base_ws_nosubother_s4042"
+  ],
+  "onnx_file": "model_fp16.onnx",
+  "size_mb": 43.26,
+  "input": {
+    "name": "audio",
+    "shape": [
+      "batch",
+      32000
+    ],
+    "dtype": "float32",
+    "sample_rate": 16000,
+    "window_sec": 2.0,
+    "stride_sec": 0.25
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      "batch",
+      3
+    ],
+    "activation": "sigmoid",
+    "labels": [
+      "subway",
+      "sawasdee",
+      "subway_sawasdee"
+    ]
+  },
+  "recommended_thresholds_source": "v4 validation split (synthetic + held-out Common Voice speakers); NOT tuned on real store GT",
+  "recommended_thresholds": {
+    "sawasdee": {
+      "balanced_f1": 0.85,
+      "low_fn_f2": 0.6
+    },
+    "subway_sawasdee": {
+      "balanced_f1": 0.93,
+      "low_fn_f2": 0.795
+    },
+    "subway": {
+      "balanced_f1": 0.48,
+      "low_fn_f2": 0.48
+    }
+  },
+  "latency_ms": {
+    "ort_gpu": 3.455,
+    "ort_cpu_4t": 22.614
+  },
+  "metrics_real_gt": {
+    "subway_sawasdee_59pos": {
+      "at_balanced_f1_thr": {
+        "roc_auc": 0.9919,
+        "pr_auc": 0.9458,
+        "threshold": 0.93,
+        "f1": 0.9217,
+        "f2": 0.9075,
+        "tp": 53,
+        "fp": 3,
+        "fn": 6,
+        "tn": 992,
+        "precision": 0.9464,
+        "recall": 0.8983
+      },
+      "at_low_fn_f2_thr": {
+        "roc_auc": 0.9919,
+        "pr_auc": 0.9458,
+        "threshold": 0.795,
+        "f1": 0.8943,
+        "f2": 0.9167,
+        "tp": 55,
+        "fp": 9,
+        "fn": 4,
+        "tn": 986,
+        "precision": 0.8594,
+        "recall": 0.9322
+      }
+    },
+    "sawasdee_67pos": {
+      "at_balanced_f1_thr": {
+        "roc_auc": 0.9722,
+        "pr_auc": 0.7994,
+        "threshold": 0.85,
+        "f1": 0.7172,
+        "f2": 0.7514,
+        "tp": 52,
+        "fp": 26,
+        "fn": 15,
+        "tn": 961,
+        "precision": 0.6667,
+        "recall": 0.7761
+      },
+      "at_low_fn_f2_thr": {
+        "roc_auc": 0.9722,
+        "pr_auc": 0.7994,
+        "threshold": 0.6,
+        "f1": 0.5625,
+        "f2": 0.7412,
+        "tp": 63,
+        "fp": 94,
+        "fn": 4,
+        "tn": 893,
+        "precision": 0.4013,
+        "recall": 0.9403
+      }
+    },
+    "sawasdee_standalone_8_scores": [
+      0.638,
+      0.911,
+      0.92,
+      0.966,
+      0.825,
+      0.94,
+      0.845,
+      0.932
+    ]
+  }
+}

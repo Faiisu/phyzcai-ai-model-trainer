@@ -1,0 +1,90 @@
+{
+    "version_namcfg": "0.2.0",
+    "name": "260914_8e894fa3bf-ad1d4358d6-epoch_60-cpu",
+    "model_framework": "ONNX",
+    "infer_frameworks": [
+        {
+            "id": "ONNXRT",
+            "version": "11"
+        }
+    ],
+    "arch_id": "",
+    "model_file": "end2end.onnx",
+    "model_cfg_files": [
+        "deploy.json",
+        "detail.json",
+        "pipeline.json"
+    ],
+    "label_map_file": "label_map.txt",
+    "license_file": "",
+    "model_task_ids": [
+        "VIS_OBJ_DET"
+    ],
+    "preprocess_pipeline": [
+        {
+            "type": "vision_resize",
+            "process_data": {
+                "size": [
+                    640,
+                    640
+                ],
+                "resize_method": "FILL"
+            }
+        },
+        {
+            "type": "vision_normalize",
+            "process_data": {
+                "scale_facs": [
+                    0.017429193899782137,
+                    0.01750700280112045,
+                    0.017124753831663668
+                ],
+                "mean": [
+                    103.53,
+                    116.28,
+                    123.675
+                ],
+                "to_rgb": false,
+                "input_format": "NCWH",
+                "input_data_type": "FP32"
+            }
+        }
+    ],
+    "input_tensors": [
+        {
+            "name": "input",
+            "data_type": "FP32",
+            "shape": [
+                1,
+                640,
+                640,
+                3
+            ],
+            "size": 1228800
+        }
+    ],
+    "output_tensors": [
+        {
+            "name": "dets",
+            "data_type": "FP32",
+            "shape": [],
+            "size": 1
+        },
+        {
+            "name": "labels",
+            "data_type": "FP32",
+            "shape": [],
+            "size": 1
+        }
+    ],
+    "postprocess_pipeline": [
+        {
+            "type": "vision_postprocess_type",
+            "process_data": {
+                "task_type": {
+                    "VIS_OBJ_DET": "objdet_onmmdet"
+                }
+            }
+        }
+    ]
+}
