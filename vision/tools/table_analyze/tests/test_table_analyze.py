@@ -188,5 +188,90 @@ class TestTableStateMachineAndTurnover(unittest.TestCase):
         self.assertEqual(report["feature_4_people_count"]["mae"], 0.0)
 
 
+class TestResultsServerAPI(unittest.TestCase):
+    def test_api_endpoints_and_range_streaming(self) -> None:
+        import json
+        import tempfile
+        import threading
+        import urllib.request
+
+        from table_analyze.server import create_server
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp)
+            cfg_path = Path(__file__).resolve().parents[1] / "configs" / "dinning_demo_tables.json"
+            # Minimal valid results.json & dummy video bytes
+            tables_stub = {
+                f"T{i}": {
+                    "state": "FREE_DIRTY" if i == 5 else "OCCUPIED",
+                    "occupied": i != 5,
+                    "dirty": True,
+                    "people_count": 0 if i == 5 else 2,
+                    "tableware_count": 3,
+                    "turnovers": 0,
+                }
+                for i in range(1, 8)
+            }
+            summary_tables = {
+                f"T{i}": {
+                    "final_state": "FREE_DIRTY" if i == 5 else "OCCUPIED",
+                    "turnovers": 0,
+                    "peak_people_count": 0 if i == 5 else 2,
+                    "avg_people_count_when_occupied": 0.0 if i == 5 else 2.0,
+                    "occupied_seconds": 0.0 if i == 5 else 10.0,
+                    "free_dirty_seconds": 10.0 if i == 5 else 0.0,
+                    "free_clean_seconds": 0.0,
+                }
+                for i in range(1, 8)
+            }
+            (run_dir / "results.json").write_text(
+                json.dumps(
+                    {
+                        "schema_version": "1.0",
+                        "camera_id": "dinning_demo",
+                        "video": {"width": 1920, "height": 1080, "fps": 24.0, "processed_frames": 2},
+                        "runtime": {"providers": ["CUDAExecutionProvider"], "effective_fps": 17.0, "wall_seconds": 1.0, "onnx_inference": {"median_ms": 20.0, "p95_ms": 25.0, "count": 2}},
+                        "summary": {"total_turnovers": 0, "tables": summary_tables},
+                        "events": [],
+                        "frames": [
+                            {"frame_idx": 0, "t_s": 0.0, "persons": [], "tables": tables_stub},
+                            {"frame_idx": 24, "t_s": 1.0, "persons": [], "tables": tables_stub},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (run_dir / "demo_overlay.mp4").write_bytes(b"0123456789ABCDEF")
+
+            srv = create_server("127.0.0.1", 0, run_dir, cfg_path)
+            port = srv.server_address[1]
+            thread = threading.Thread(target=srv.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{port}"
+                with urllib.request.urlopen(f"{base}/health") as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertTrue(json.loads(r.read())["ok"])
+
+                with urllib.request.urlopen(f"{base}/api/overview") as r:
+                    ov = json.loads(r.read())
+                    self.assertEqual(ov["camera_id"], "dinning_demo")
+                    self.assertEqual(len(ov["summary"]["tables"]), 7)
+
+                with urllib.request.urlopen(f"{base}/api/frame?t=0.9") as r:
+                    fr = json.loads(r.read())
+                    self.assertEqual(fr["frame_idx"], 24)
+                    self.assertEqual(fr["counts"]["occupied_tables"], 6)
+                    self.assertEqual(fr["counts"]["free_dirty_tables"], 1)
+
+                req = urllib.request.Request(f"{base}/media/demo_overlay.mp4", headers={"Range": "bytes=4-9"})
+                with urllib.request.urlopen(req) as r:
+                    self.assertEqual(r.status, 206)
+                    self.assertEqual(r.read(), b"456789")
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()
