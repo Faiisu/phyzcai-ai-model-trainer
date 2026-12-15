@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dining Table Analysis — PHYZRA-15</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="ticket-pill" id="ticket-id">PHYZRA-15</span>
+          <h1 id="page-title">Dining Table Analysis</h1>
+        </div>
+        <nav class="nav" aria-label="Primary navigation">
+          <a href="/" class="nav-link" data-route="/">Demo Viewer</a>
+          <a href="/metrics" class="nav-link" data-route="/metrics">Baseline Metrics</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+      <!-- Page 1: Demo Viewer (/) -->
+      <section id="view-demo" class="view" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Synced Video &amp; Per-Table State</h2>
+            <p class="subtitle" id="demo-subtitle"></p>
+          </div>
+          <div class="controls">
+            <label for="video-select" class="control-label">Stream</label>
+            <select id="video-select" class="select"></select>
+          </div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="video-panel card">
+            <video id="demo-video" controls playsinline preload="metadata"></video>
+            <div class="video-bar">
+              <span id="frame-timestamp">00.00s</span>
+              <span id="frame-index">Frame 0</span>
+            </div>
+          </div>
+
+          <aside class="live-summary card">
+            <h3>Frame Totals</h3>
+            <dl class="kpi-list" id="live-kpis"></dl>
+          </aside>
+        </div>
+
+        <div class="subsection-head">
+          <h3>Tables in View</h3>
+          <span class="muted" id="tables-caption"></span>
+        </div>
+        <div class="table-grid" id="live-tables"></div>
+      </section>
+
+      <!-- Page 2: Baseline Metrics (/metrics) -->
+      <section id="view-metrics" class="view" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Baseline Accuracy &amp; Runtime</h2>
+            <p class="subtitle" id="metrics-subtitle"></p>
+          </div>
+        </div>
+
+        <div class="feature-grid" id="feature-cards"></div>
+
+        <div class="metrics-split">
+          <div class="card">
+            <h3>Per-Table Summary &amp; People-Count Error</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Table</th>
+                    <th>Zone</th>
+                    <th>Final State</th>
+                    <th class="num">Avg Diners</th>
+                    <th class="num">Peak</th>
+                    <th class="num">Count MAE</th>
+                    <th class="num">Turnovers</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Runtime &amp; Model</h3>
+            <dl class="meta-list" id="runtime-list"></dl>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>
