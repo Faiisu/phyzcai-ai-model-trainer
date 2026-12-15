@@ -1,0 +1,576 @@
+{
+  "dataset_name": "dinning_demo_1hz_14kf",
+  "video": "tmp/dinning_footage.mp4",
+  "notes": "Visually verified 1 Hz keyframes (14 keyframes x 7 foreground tables = 98 table-frame observations). T7 has 4 seated diners throughout (1 temporarily occluded by a passing server during t=0..10s).",
+  "expected_turnovers": {
+    "T1": 0,
+    "T2": 0,
+    "T3": 0,
+    "T4": 0,
+    "T5": 0,
+    "T6": 0,
+    "T7": 0
+  },
+  "keyframes": [
+    {
+      "frame_idx": 0,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 24,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 48,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 72,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 96,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 120,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 144,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 168,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 192,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 216,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 240,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 264,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 288,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    },
+    {
+      "frame_idx": 308,
+      "tables": {
+        "T1": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T2": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T3": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T4": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 1
+        },
+        "T5": {
+          "occupied": false,
+          "dirty": true,
+          "people_count": 0
+        },
+        "T6": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 2
+        },
+        "T7": {
+          "occupied": true,
+          "dirty": true,
+          "people_count": 4
+        }
+      }
+    }
+  ]
+}

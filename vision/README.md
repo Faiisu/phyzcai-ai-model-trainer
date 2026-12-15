@@ -19,6 +19,7 @@ vision/
     scripts/             collar entry points (see import convention below)
     configs/             mmdet configs (tracked)
     persondet/           person-detection experiment scripts (run from vision/, see below)
+    table_analyze/       dining table analysis pipeline (RF-DETR ONNX + FSM + demo renderer; see reports/table_analyze_design.md)
     requirements.lock.txt  exact package versions (uv pip freeze)
     setup_env.sh         rebuilds .venv-vision from the lock
   dataset/               (gitignored except splits/)
