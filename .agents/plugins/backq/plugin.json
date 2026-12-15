@@ -1,0 +1,13 @@
+{
+  "name": "backq",
+  "displayName": "backq",
+  "version": "0.1.0",
+  "description": "Use backq (backq.io) as the place where a project's work is planned and tracked: the backq REST API skill, a setup command that links a repo to a backq project and writes the tracking rules, and a session-start hook that shows the open tickets.",
+  "author": {
+    "name": "Faiisu",
+    "url": "https://github.com/Faiisu"
+  },
+  "repository": "https://github.com/Faiisu/myAgents",
+  "license": "MIT",
+  "keywords": ["backq", "tickets", "project-management", "issue-tracking"]
+}

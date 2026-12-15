@@ -1,0 +1,13 @@
+{
+  "name": "agent-workflow",
+  "displayName": "Agent Workflow",
+  "version": "0.2.1",
+  "description": "SDLC roles as subagents, a skill for each phase of the work, and a setup skill that writes the shared working rules into a project.",
+  "author": {
+    "name": "Faiisu",
+    "url": "https://github.com/Faiisu"
+  },
+  "repository": "https://github.com/Faiisu/myAgents",
+  "license": "MIT",
+  "keywords": ["sdlc", "orchestration", "subagents", "review", "workflow"]
+}

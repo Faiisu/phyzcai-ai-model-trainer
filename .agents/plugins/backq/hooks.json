@@ -1,0 +1,11 @@
+{
+  "backq-open-tickets": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "bash ./hooks/session-start-agy.sh",
+        "timeout": 20
+      }
+    ]
+  }
+}

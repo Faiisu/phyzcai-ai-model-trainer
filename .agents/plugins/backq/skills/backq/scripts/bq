@@ -1,0 +1,158 @@
+#!/usr/bin/env bash
+# bq — call the backq API with auth and workspace headers filled in.
+#
+# Usage:
+#   bq [options] METHOD PATH [BODY]
+#
+#   METHOD   GET | POST | PUT | PATCH | DELETE
+#   PATH     /api/... (query string allowed; prefer -q for values that need encoding)
+#   BODY     JSON text, @file.json, or - for stdin. Sent as application/json.
+#
+# Options:
+#   -w ID         X-Workspace-Id for this call (default: see "Defaults" below)
+#   -q key=value  Add a URL-encoded query parameter (repeatable)
+#   -F field=@f   Multipart form field (repeatable; replaces BODY), e.g. -F file=@shot.png
+#   -H 'K: V'     Extra header (repeatable)
+#   -o FILE       Write the response body to FILE (for downloads, CSV export, snapshots)
+#   -r            Raw output: do not pretty-print JSON
+#   -v            Print the request line (never the token) to stderr
+#
+# Environment:
+#   BACKQ_TOKEN              bq_… user token, or oql_… ledger client token for /api/orchestra/v1/projects/{key}/*  (required unless the endpoint is public)
+#   BACKQ_URL                Base URL (default https://backq.io)
+#   BACKQ_WORKSPACE          Default X-Workspace-Id
+#   BACKQ_ORCHESTRA_VERSION  X-Orchestra-Version sent on /api/orchestra/ calls (default 1.0.0)
+#   BACKQ_MAX_TIME           Seconds before curl gives up (default: no limit)
+#   ~/.config/backq/env      Sourced first if it exists, so the variables above can live there (chmod 600).
+#
+# Defaults: the workspace and base URL come from, in order: -w; BACKQ_WORKSPACE / BACKQ_URL
+# set by the caller; the project's .agent-workflow/backq.json ("workspaceId", "url"; written by
+# the backq setup, found in $BACKQ_PROJECT_DIR, $CLAUDE_PROJECT_DIR or the git top level); ~/.config/backq/env.
+#
+# Output: the response body on stdout; "HTTP <code>" on stderr.
+# Exit: 0 on 2xx/3xx, 1 on 4xx/5xx (the error body is still printed), 2 on usage errors, curl's code on network errors.
+
+set -euo pipefail
+
+caller_ws="${BACKQ_WORKSPACE:-}"
+caller_url="${BACKQ_URL:-}"
+[[ -f "$HOME/.config/backq/env" ]] && . "$HOME/.config/backq/env"
+
+proj_ws=""
+proj_url=""
+proj_dir="${BACKQ_PROJECT_DIR:-${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}}"
+proj_conf="$proj_dir/.agent-workflow/backq.json"
+if [[ -f "$proj_conf" ]]; then
+  command -v jq >/dev/null || { echo "bq: $proj_conf needs jq to be read; install jq" >&2; exit 2; }
+  proj_ws="$(jq -r '.workspaceId // empty' "$proj_conf")" || { echo "bq: $proj_conf is not valid JSON" >&2; exit 2; }
+  proj_url="$(jq -r '.url // empty' "$proj_conf")"
+fi
+
+BASE="${caller_url:-${proj_url:-${BACKQ_URL:-https://backq.io}}}"
+BASE="${BASE%/}"
+WS="${caller_ws:-${proj_ws:-${BACKQ_WORKSPACE:-}}}"
+OUT=""
+RAW=0
+VERBOSE=0
+queries=()
+forms=()
+headers=()
+
+usage() { sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+
+while getopts "w:q:F:H:o:rvh" opt; do
+  case "$opt" in
+    w) WS="$OPTARG" ;;
+    q) queries+=("$OPTARG") ;;
+    F) forms+=("$OPTARG") ;;
+    H) headers+=("$OPTARG") ;;
+    o) OUT="$OPTARG" ;;
+    r) RAW=1 ;;
+    v) VERBOSE=1 ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+
+[[ $# -lt 2 ]] && usage
+METHOD="$(tr '[:lower:]' '[:upper:]' <<<"$1")"
+PATH_="$2"
+BODY="${3:-}"
+
+case "$METHOD" in GET|POST|PUT|PATCH|DELETE) ;; *) echo "bq: unknown method $METHOD" >&2; exit 2 ;; esac
+[[ "$PATH_" == /* ]] || { echo "bq: PATH must start with /" >&2; exit 2; }
+[[ -n "$BODY" && ${#forms[@]} -gt 0 ]] && { echo "bq: give BODY or -F, not both" >&2; exit 2; }
+
+URL="$BASE$PATH_"
+if [[ ${#queries[@]} -gt 0 ]]; then
+  sep='?'
+  [[ "$URL" == *\?* ]] && sep='&'
+  for q in "${queries[@]}"; do
+    if [[ "$q" == *=* ]]; then
+      qk="${q%%=*}"
+      qv="${q#*=}"
+      if command -v jq >/dev/null 2>&1; then
+        ek="$(jq -rn --arg s "$qk" '$s|@uri')"
+        ev="$(jq -rn --arg s "$qv" '$s|@uri')"
+      else
+        ek="$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=""))' "$qk")"
+        ev="$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=""))' "$qv")"
+      fi
+      URL="${URL}${sep}${ek}=${ev}"
+    else
+      if command -v jq >/dev/null 2>&1; then
+        ek="$(jq -rn --arg s "$q" '$s|@uri')"
+      else
+        ek="$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=""))' "$q")"
+      fi
+      URL="${URL}${sep}${ek}"
+    fi
+    sep='&'
+  done
+fi
+
+args=(-sS -X "$METHOD" --url "$URL" -w '\n%{http_code}')
+[[ -n "${BACKQ_MAX_TIME:-}" ]] && args+=(--max-time "$BACKQ_MAX_TIME")
+
+if [[ -n "${BACKQ_TOKEN:-}" ]]; then
+  # Pass the header through a file descriptor so the token never shows in `ps`.
+  exec 3<<<"Authorization: Bearer $BACKQ_TOKEN"
+  args+=(-H @/dev/fd/3)
+fi
+[[ -n "$WS" ]] && args+=(-H "X-Workspace-Id: $WS")
+if [[ "$PATH_" == /api/orchestra/* ]]; then
+  args+=(-H "X-Orchestra-Version: ${BACKQ_ORCHESTRA_VERSION:-1.0.0}")
+fi
+for h in ${headers[@]+"${headers[@]}"}; do args+=(-H "$h"); done
+
+if [[ ${#forms[@]} -gt 0 ]]; then
+  for f in "${forms[@]}"; do args+=(-F "$f"); done
+elif [[ -n "$BODY" ]]; then
+  args+=(-H 'Content-Type: application/json')
+  if [[ "$BODY" == - ]]; then args+=(--data-binary @-)
+  elif [[ "$BODY" == @* ]]; then args+=(--data-binary "$BODY")
+  else args+=(--data-binary "$BODY"); fi
+fi
+
+[[ $VERBOSE == 1 ]] && echo "> $METHOD $BASE$PATH_ ${queries[*]+${queries[*]}} ws=${WS:-none}" >&2
+
+if [[ -n "$OUT" ]]; then
+  code="$(curl "${args[@]}" -o "$OUT" | tail -n1)"
+  echo "HTTP $code (body written to $OUT)" >&2
+  if [[ "$code" -ge 400 ]]; then cat "$OUT" >&2; echo >&2; exit 1; fi
+  exit 0
+fi
+
+resp="$(curl "${args[@]}")"
+code="${resp##*$'\n'}"
+body="${resp%$'\n'*}"
+[[ "$resp" == "$code" ]] && body=""
+
+if [[ $RAW == 0 ]] && command -v jq >/dev/null && jq -e . >/dev/null 2>&1 <<<"$body"; then
+  jq . <<<"$body"
+else
+  printf '%s\n' "$body"
+fi
+echo "HTTP $code" >&2
+[[ "$code" -ge 400 ]] && exit 1
+exit 0

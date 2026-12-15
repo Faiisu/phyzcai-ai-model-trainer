@@ -1,0 +1,3 @@
+# Files the orchestrator reads at the start of a session and again after a context summary.
+# One path per line, relative to the repo root. Lines starting with # are ignored.
+{{REQUIRED_READING}}

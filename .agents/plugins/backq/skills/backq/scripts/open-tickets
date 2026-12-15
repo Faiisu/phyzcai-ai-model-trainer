@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Print the open tickets of the backq project that this repo is linked to (.agent-workflow/backq.json).
+# Usage: open-tickets [project_dir]. Prints nothing in a repo that is not linked.
+# Every failure is printed, never swallowed: the session sees why the list is missing.
+set -uo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "${1:-.}" || { echo "backq: cannot enter ${1:-.}, so the open tickets were not loaded."; exit 0; }
+conf=.agent-workflow/backq.json
+[ -f "$conf" ] || exit 0
+
+bq="$here/bq"
+limit=15
+
+if ! command -v jq >/dev/null; then
+  echo "backq: this project is linked to backq, but jq is not installed, so the open tickets were not loaded. Install jq."
+  exit 0
+fi
+if ! jq -e . "$conf" >/dev/null 2>&1; then
+  echo "backq: $conf is not valid JSON, so the open tickets were not loaded. Fix it or run the backq setup again."
+  exit 0
+fi
+project_id="$(jq -r '.projectId // empty' "$conf")"
+key="$(jq -r '.projectKey // empty' "$conf")"
+name="$(jq -r '.projectName // empty' "$conf")"
+if [ -z "$project_id" ]; then
+  echo "backq: $conf has no projectId. Run the backq setup again."
+  exit 0
+fi
+
+[ -f "$HOME/.config/backq/env" ] && . "$HOME/.config/backq/env"
+if [ -z "${BACKQ_TOKEN:-}" ]; then
+  echo "backq: this project tracks its work in backq ($name, $key), but no BACKQ_TOKEN is set, so the open tickets were not loaded. Ask the user to put a bq_ token in ~/.config/backq/env (never in chat), or run the backq setup."
+  exit 0
+fi
+
+export BACKQ_TOKEN BACKQ_MAX_TIME=8
+export BACKQ_PROJECT_DIR="$PWD"
+errfile="$(mktemp)"
+trap 'rm -f "$errfile"' EXIT
+
+lines=""
+total=0
+for status in IN_PROGRESS OPEN ON_HOLD; do
+  if ! out="$("$bq" -r -q projectId="$project_id" -q status="$status" GET /api/tickets 2>"$errfile")"; then
+    echo "backq: loading the $status tickets of $key failed: $(tr '\n' ' ' <"$errfile" | cut -c1-300) $(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)"
+    echo "Report this to the user; do not guess the open work."
+    exit 0
+  fi
+  if ! n="$(jq '(.tickets // .data // []) | length' <<<"$out" 2>"$errfile")" ||
+    ! page="$(jq -r '(.tickets // .data // [])[] | "- \(.ticketNum // .id) [\(.status)] \(.priority // "-") \(.title)" + (if .assignee.name then " (\(.assignee.name))" else "" end)' <<<"$out" 2>"$errfile")"; then
+    echo "backq: the $status tickets of $key came back in an unexpected form: $(tr '\n' ' ' <"$errfile" | cut -c1-300)"
+    echo "Report this to the user; do not guess the open work."
+    exit 0
+  fi
+  total=$((total + n))
+  lines+="$page"$'\n'
+done
+
+echo "backq: this project tracks its work in backq, project $name ($key). Follow the section \"Work tracking: backq\" in the project's rules."
+if [ "$total" -eq 0 ]; then
+  echo "No open, in-progress or on-hold tickets."
+else
+  echo "Open tickets ($total; in progress first, the first $limit shown):"
+  printf '%s' "$lines" | sed '/^$/d' | head -n "$limit"
+fi
