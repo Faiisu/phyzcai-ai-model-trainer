@@ -11,6 +11,5 @@ The work of this project is planned and tracked in backq, project **restaurant a
 - **Commits and branches name the ticket.** A branch is named `<type>/PHYZRA-<n>-<slug>`; a commit message ends with the line `Refs PHYZRA-<n>`.
 - **What is found along the way becomes a ticket.** A bug, a follow-up or an open question found during the work gets its own ticket, named by its key in a comment on the current ticket, not a TODO line in a file or a note in chat.
 - **Open work lives only in backq.** The repo holds no TODO lists, task files or "open work" sections; a `HANDOFF.md` links to the tickets instead.
-- **Briefs name the ticket.** In multi-agent work a brief gives the ticket key, and the session that talks to the user updates the ticket from the subagent's report.
 - **Ask the user first** before deleting a ticket, moving or importing tickets in bulk, or posting a comment that the customer sees (`isInternal` not set): the skill `backq`, "Ask the user before these".
 <!-- backq:end -->
